@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="mobile-web-app-capable" content="yes">
     <title>MilePrice UK - Hands-Free Delivery Calculator</title>
     
     <!-- Dynamic PWA Web App Manifest -->
@@ -192,7 +191,7 @@
             </div>
 
             <!-- Collapsible Shop Setup Fields -->
-            <div id="shopPanelBody" class="space-y-2 pt-1.5 border-t" style="border-color: var(--border-color);">
+            <div id="shopPanelBody" class="space-y-2 pt-1.5 border-t border-[var(--border-color)]">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text">Shop / Starting Location</span>
                     <button id="gpsToggleBtn" onclick="toggleGpsMode()"
@@ -219,7 +218,7 @@
                 </form>
 
                 <!-- Search Results Dropdown -->
-                <div id="shopSearchResults" class="hidden theme-sub border rounded-xl divide-y max-h-36 overflow-y-auto" style="border-color: var(--border-color);"></div>
+                <div id="shopSearchResults" class="hidden theme-sub border border-[var(--border-color)] rounded-xl divide-y divide-[var(--border-color)] max-h-36 overflow-y-auto"></div>
             </div>
         </div>
 
@@ -236,8 +235,8 @@
     <main class="flex-1 flex flex-col justify-start my-2 space-y-2.5 w-full">
 
         <!-- 1st Box: High-Contrast Customer Destination, Mileage & Price Output Card -->
-        <div class="w-full theme-card border-2 rounded-3xl p-3.5 shadow-xl transition-all duration-200">
-            <div class="flex items-center justify-between border-b pb-2 mb-2" style="border-color: var(--border-color);">
+        <div class="w-full theme-card border-2 border-[var(--border-color)] rounded-3xl p-3.5 shadow-xl transition-all duration-200">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-2 mb-2">
                 <div class="min-w-0 pr-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text block">Customer Destination</span>
                     <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
@@ -273,7 +272,7 @@
         </div>
 
         <!-- 2nd Box: Unified Tap to Speak + Customer House & Postcode + Hands-Free Toggle -->
-        <div class="w-full theme-card border-2 rounded-3xl p-3 flex flex-col items-center justify-center gap-3 shadow-lg" style="border-color: var(--border-color);">
+        <div class="w-full theme-card border-2 border-[var(--border-color)] rounded-3xl p-3 flex flex-col items-center justify-center gap-3 shadow-lg">
 
             <!-- 1. Enlarged Centered One-Tap Microphone Button -->
             <div class="relative flex items-center justify-center my-0.5">
@@ -307,8 +306,7 @@
                     <div class="relative flex-1">
                         <input id="manualPostcodeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false"
                             placeholder="20 ST3 8XD" maxlength="32"
-                            class="w-full theme-sub border-2 rounded-2xl pl-3.5 pr-9 py-3 text-xl font-black uppercase tracking-wider placeholder-slate-500 focus:outline-none"
-                            style="border-color: var(--border-color);">
+                            class="w-full theme-sub border-2 border-[var(--border-color)] rounded-2xl pl-3.5 pr-9 py-3 text-xl font-black uppercase tracking-wider placeholder-slate-500 focus:outline-none">
                         <button type="button" onclick="clearManualInput()" title="Clear input"
                             class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full theme-card border flex items-center justify-center text-xs font-extrabold theme-muted-text active:scale-90">
                             ✕
@@ -357,7 +355,7 @@
     <!-- ===================================================================== -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
         <div class="theme-card border rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b pb-3 shrink-0" style="border-color: var(--border-color);">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3 shrink-0">
                 <div>
                     <h2 class="text-lg font-extrabold">Pricing & Display Settings</h2>
                     <p class="text-[11px] theme-muted-text">Customize mileage tiers, buffer & screen theme</p>
@@ -398,11 +396,21 @@
                     </div>
                 </div>
 
+                <!-- ST3 Fast-Match Bias Toggle -->
+                <div class="flex items-center justify-between theme-sub p-3 rounded-2xl border">
+                    <div class="pr-2">
+                        <span class="font-bold text-sm block">ST3 Fast-Match Mode</span>
+                        <span class="text-[11px] theme-muted-text">Auto-fixes ST3 mishearings & lets you say just "20 8XD" (assumes ST3 when prefix omitted)</span>
+                    </div>
+                    <input id="st3BiasCheckbox" type="checkbox"
+                        class="w-5 h-5 rounded accent-amber-400 cursor-pointer shrink-0">
+                </div>
+
                 <!-- Mileage Tiers -->
                 <div id="tiersContainer" class="space-y-2 text-sm"></div>
 
                 <button type="button" onclick="addTierRow()"
-                    class="w-full py-2.5 rounded-2xl border border-dashed text-xs font-bold theme-accent-text transition" style="border-color: var(--accent-main);">
+                    class="w-full py-2.5 rounded-2xl border border-dashed border-[var(--accent-main)] text-xs font-bold theme-accent-text transition">
                     + Add Tier
                 </button>
 
@@ -420,7 +428,7 @@
                 </div>
             </div>
 
-            <div class="flex gap-2 pt-2 border-t shrink-0" style="border-color: var(--border-color);">
+            <div class="flex gap-2 pt-2 border-t border-[var(--border-color)] shrink-0">
                 <button type="button" onclick="resetDefaultTiers()" class="px-4 py-3 rounded-2xl theme-sub text-xs font-bold theme-muted-text">
                     Reset Default
                 </button>
@@ -477,6 +485,7 @@
             tiers: loadStoredTiers(),
             extraPerMile: loadStoredExtra(),
             noHouseBuffer: loadStoredBuffer(),
+            st3Bias: localStorage.getItem('mp_st3_bias') !== 'false',
             history: JSON.parse(localStorage.getItem('mp_history') || '[]'),
             isListening: false,
             isProcessing: false,
@@ -824,7 +833,7 @@
         };
 
         function decodeNatoAndNumbers(rawText) {
-            let text = rawText.toLowerCase()
+            const text = rawText.toLowerCase()
                 .replace(/x[\s-]+ray/g, 'xray')
                 .replace(/\b(?:number|house|flat|unit|door|no\.?)\b/g, ' ')
                 .replace(/[^a-z0-9\s]/g, ' ');
@@ -832,6 +841,23 @@
             const rawTokens = text.split(/\s+/).filter(Boolean);
             const normalizedTokens = [];
             let usedNato = false;
+
+            const readSmallNumber = (idx) => {
+                const tok = rawTokens[idx];
+                if (TEENS_AND_TENS[tok] !== undefined) {
+                    let val = TEENS_AND_TENS[tok];
+                    let consumed = 1;
+                    if (val >= 20 && idx + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[idx + 1]] !== undefined) {
+                        val += parseInt(DIGIT_WORDS[rawTokens[idx + 1]], 10);
+                        consumed = 2;
+                    }
+                    return { val, consumed };
+                }
+                if (DIGIT_WORDS[tok] !== undefined) {
+                    return { val: parseInt(DIGIT_WORDS[tok], 10), consumed: 1 };
+                }
+                return null;
+            };
 
             for (let i = 0; i < rawTokens.length; i++) {
                 const tok = rawTokens[i];
@@ -843,38 +869,22 @@
                 }
 
                 if (tok === 'hundred' && normalizedTokens.length > 0 && /^\d+$/.test(normalizedTokens[normalizedTokens.length - 1])) {
-                    const prev = parseInt(normalizedTokens.pop(), 10);
-                    let total = prev * 100;
-                    if (i + 1 < rawTokens.length && TEENS_AND_TENS[rawTokens[i + 1]] !== undefined) {
-                        total += TEENS_AND_TENS[rawTokens[i + 1]];
-                        i++;
-                        if (TEENS_AND_TENS[rawTokens[i]] >= 20 && i + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[i + 1]] !== undefined) {
-                            total += parseInt(DIGIT_WORDS[rawTokens[i + 1]], 10);
-                            i++;
-                        }
-                    } else if (i + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[i + 1]] !== undefined) {
-                        total += parseInt(DIGIT_WORDS[rawTokens[i + 1]], 10);
-                        i++;
+                    let total = parseInt(normalizedTokens.pop(), 10) * 100;
+                    const rem = readSmallNumber(i + 1);
+                    if (rem) {
+                        total += rem.val;
+                        i += rem.consumed;
                     }
                     normalizedTokens.push(String(total));
                     usedNato = true;
                     continue;
                 }
 
-                if (TEENS_AND_TENS[tok] !== undefined) {
-                    let val = TEENS_AND_TENS[tok];
-                    if (val >= 20 && i + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[i + 1]] !== undefined) {
-                        val += parseInt(DIGIT_WORDS[rawTokens[i + 1]], 10);
-                        i++;
-                    }
-                    normalizedTokens.push(String(val));
+                const num = readSmallNumber(i);
+                if (num) {
+                    normalizedTokens.push(String(num.val));
                     usedNato = true;
-                    continue;
-                }
-
-                if (DIGIT_WORDS[tok] !== undefined) {
-                    normalizedTokens.push(DIGIT_WORDS[tok]);
-                    usedNato = true;
+                    i += num.consumed - 1;
                     continue;
                 }
 
@@ -897,7 +907,15 @@
 
         function parseHouseAndPostcode(rawInput) {
             const { decodedText, usedNato } = decodeNatoAndNumbers(rawInput);
-            const cleaned = decodedText.toUpperCase().replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            let cleaned = decodedText.toUpperCase().replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+            if (state.st3Bias) {
+                // Fix common noisy-kitchen speech-to-text mishearings of "ST3"
+                cleaned = cleaned
+                    .replace(/\b(?:ES\s*TEE|ESTEE|S\s*T|STREE|STREET|SP|SD|SC|FT|MT|XT|CT|HT|AT|ET)\s*3\b/g, 'ST3')
+                    .replace(/\bST\s*(?:TREE|FREE|THREE|3)\b/g, 'ST3');
+            }
+
             const pcRegex = /([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/;
 
             const spacedMatch = cleaned.match(pcRegex);
@@ -905,7 +923,7 @@
                 const postcode = `${spacedMatch[1]} ${spacedMatch[2]}`;
                 const beforePc = cleaned.slice(0, spacedMatch.index).trim();
                 const houseNumber = extractLeadingHouseNumber(beforePc);
-                return { houseNumber, postcode, decodedText, usedNato };
+                return { houseNumber, postcode, decodedText, usedNato, autoPrefixedSt3: false };
             }
 
             const squashed = cleaned.replace(/\s+/g, '');
@@ -914,7 +932,26 @@
                 const postcode = `${squashedMatch[1]} ${squashedMatch[2]}`;
                 const prefix = squashed.slice(0, squashedMatch.index).trim();
                 const houseNumber = extractLeadingHouseNumber(prefix);
-                return { houseNumber, postcode, decodedText, usedNato };
+                return { houseNumber, postcode, decodedText, usedNato, autoPrefixedSt3: false };
+            }
+
+            // ST3 Fast-Match: allow speaking/typing just the inward code (e.g., "20 8XD" or "8XD")
+            if (state.st3Bias) {
+                const inwardRegex = /(?:^|\s)(\d[A-Z]{2})\b/;
+                const inwardMatch = cleaned.match(inwardRegex);
+                if (inwardMatch) {
+                    const postcode = `ST3 ${inwardMatch[1]}`;
+                    const beforeInward = cleaned.slice(0, inwardMatch.index).trim();
+                    const houseNumber = extractLeadingHouseNumber(beforeInward);
+                    return { houseNumber, postcode, decodedText, usedNato: true, autoPrefixedSt3: true };
+                }
+
+                const squashedInward = squashed.match(/^(\d{1,4}[A-Z]?)?(\d[A-Z]{2})$/);
+                if (squashedInward) {
+                    const postcode = `ST3 ${squashedInward[2]}`;
+                    const houseNumber = squashedInward[1] || '';
+                    return { houseNumber, postcode, decodedText, usedNato: true, autoPrefixedSt3: true };
+                }
             }
 
             return null;
@@ -1171,12 +1208,12 @@
                 speakText('Sorry, please repeat the postcode');
                 return;
             }
-
-            const { houseNumber, postcode, usedNato } = parsed;
+            const { houseNumber, postcode, usedNato, autoPrefixedSt3 } = parsed;
             const formattedTarget = houseNumber ? `${houseNumber} ${postcode}` : postcode;
 
-            if (usedNato) {
-                decodedBadge.innerHTML = `<span class="opacity-75 font-semibold">NATO →</span> <span class="font-black">${formattedTarget}</span>`;
+            if (usedNato || autoPrefixedSt3) {
+                const badgePrefix = autoPrefixedSt3 ? 'ST3 →' : 'NATO →';
+                decodedBadge.innerHTML = `<span class="opacity-75 font-semibold">${badgePrefix}</span> <span class="font-black">${formattedTarget}</span>`;
                 decodedBadge.classList.remove('hidden');
             } else {
                 decodedBadge.classList.add('hidden');
@@ -1308,6 +1345,15 @@
                 return { lat: data.result.latitude, lng: data.result.longitude, houseMatched: false };
             }
 
+            // If ST3 Fast-Match is active and a single character was misheard, check fuzzy ST3 candidates
+            if (state.st3Bias && cleanPc.startsWith('ST3')) {
+                const fuzzyMatch = await resolveFuzzySt3Postcode(cleanPc);
+                if (fuzzyMatch) {
+                    document.getElementById('displayPostcode').textContent = fuzzyMatch.postcode;
+                    return { lat: fuzzyMatch.lat, lng: fuzzyMatch.lng, houseMatched: false };
+                }
+            }
+
             const termRes = await fetch(`https://api.postcodes.io/terminated_postcodes/${encodeURIComponent(cleanPc)}`);
             const termData = await termRes.json();
             if (termRes.ok && termData.status === 200 && termData.result) {
@@ -1315,6 +1361,70 @@
             }
 
             throw new Error(`UK postcode "${cleanPc}" was not found.`);
+        }
+
+        // Checks real Royal Mail ST3 postcodes when kitchen noise swaps sound-alike letters/digits
+        async function resolveFuzzySt3Postcode(cleanPc) {
+            const CONFUSABLES = {
+                'B': ['P', 'D', 'T', 'V', 'E', '3', '8'],
+                'P': ['B', 'D', 'T', 'V', 'E'],
+                'D': ['B', 'P', 'T', 'V', 'E'],
+                'T': ['D', 'P', 'B', 'C', 'G'],
+                'G': ['J', 'D', 'T', 'C'],
+                'J': ['G', 'A', 'K'],
+                'M': ['N'],
+                'N': ['M'],
+                'S': ['F', 'X'],
+                'F': ['S'],
+                'A': ['E', 'H', 'K', 'J'],
+                'E': ['A', 'B', 'P', 'D'],
+                'U': ['Q', 'W', 'Y'],
+                'Q': ['U', 'W'],
+                'W': ['U', 'Q'],
+                '0': ['8', '9'],
+                '8': ['0', '3', '6'],
+                '3': ['8', '2'],
+                '5': ['9'],
+                '9': ['5', '0']
+            };
+
+            const inward = cleanPc.slice(3); // e.g., "8XD"
+            if (inward.length !== 3) return null;
+
+            const candidates = new Set();
+            for (let i = 0; i < 3; i++) {
+                const ch = inward[i];
+                const alts = CONFUSABLES[ch] || [];
+                for (const alt of alts) {
+                    const variant = 'ST3' + inward.slice(0, i) + alt + inward.slice(i + 1);
+                    if (/^ST3\d[A-Z]{2}$/.test(variant)) {
+                        candidates.add(variant);
+                    }
+                }
+            }
+
+            if (candidates.size === 0) return null;
+
+            try {
+                const res = await fetch('https://api.postcodes.io/postcodes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ postcodes: Array.from(candidates).slice(0, 20) })
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data.status === 200 && Array.isArray(data.result)) {
+                    const hit = data.result.find(item => item && item.result);
+                    if (hit && hit.result) {
+                        return {
+                            postcode: hit.result.postcode,
+                            lat: hit.result.latitude,
+                            lng: hit.result.longitude
+                        };
+                    }
+                }
+            } catch (e) {}
+            return null;
         }
 
         async function getDrivingMiles(origin, dest) {
@@ -1485,6 +1595,7 @@
             draftTheme = state.theme;
             document.getElementById('extraMileInput').value = state.extraPerMile.toFixed(2);
             document.getElementById('noHouseBufferInput').value = state.noHouseBuffer;
+            document.getElementById('st3BiasCheckbox').checked = state.st3Bias;
             updateDraftThemeButtons();
             renderDraftTiers();
             document.getElementById('settingsModal').classList.remove('hidden');
@@ -1558,6 +1669,7 @@
             draftTiers = DEFAULT_TIERS.map(t => ({ ...t }));
             document.getElementById('extraMileInput').value = DEFAULT_EXTRA_PER_MILE.toFixed(2);
             document.getElementById('noHouseBufferInput').value = DEFAULT_NO_HOUSE_BUFFER;
+            document.getElementById('st3BiasCheckbox').checked = true;
             renderDraftTiers();
         }
 
@@ -1568,11 +1680,13 @@
             state.extraPerMile = parseFloat(document.getElementById('extraMileInput').value) || 0;
             const bufVal = parseFloat(document.getElementById('noHouseBufferInput').value);
             state.noHouseBuffer = Number.isFinite(bufVal) && bufVal >= 0 ? bufVal : DEFAULT_NO_HOUSE_BUFFER;
+            state.st3Bias = document.getElementById('st3BiasCheckbox').checked;
             state.theme = draftTheme;
 
             localStorage.setItem('mp_tiers_v4', JSON.stringify(state.tiers));
             localStorage.setItem('mp_extra_per_mile', state.extraPerMile);
             localStorage.setItem('mp_no_house_buffer', state.noHouseBuffer);
+            localStorage.setItem('mp_st3_bias', state.st3Bias);
             localStorage.setItem('mp_theme', state.theme);
             applyTheme(state.theme);
             closeSettings();
