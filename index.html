@@ -7,6 +7,1467 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
+    <title>MilePrice UK - Hands-Free Delivery Calculator</title>
+    
+    <!-- Dynamic PWA Web App Manifest -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"MilePrice UK Delivery","short_name":"MilePrice","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#2563eb","icons":[{"src":"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%232563eb%22/><path d=%22M50 22a18 18 0 0 0-18 18c0 13.5 18 35 18 35s18-21.5 18-35a18 18 0 0 0-18-18zm0 25a7 7 0 1 1 0-14 7 7 0 0 1 0 14z%22 fill=%22%23ffffff%22/></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-ring': 'pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+                    },
+                    keyframes: {
+                        pulseRing: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0.85' },
+                            '70%': { transform: 'scale(1.38)', opacity: '0' },
+                            '100%': { transform: 'scale(1.38)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        button, input, select {
+            touch-action: manipulation;
+        }
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-3.5 py-3 select-none bg-[#0f172a] text-slate-50">
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP HEADER & SHOP STARTING LOCATION SETUP                          -->
+    <!-- ===================================================================== -->
+    <header class="w-full space-y-2.5">
+        <!-- App Title & Quick Controls -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-[#38bdf8] shadow-inner">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight text-white leading-none">MilePrice <span class="text-[#38bdf8]">UK</span></h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Kitchen Voice Receipt Calculator</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Earphone Voice Readout Toggle -->
+                <button id="voiceToggleBtn" onclick="toggleVoiceReadout()" title="Toggle Earphone Voice Readout"
+                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-xs font-bold text-[#38bdf8] active:scale-95 transition">
+                    <svg id="voiceIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    <svg id="voiceIconOff" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    <span id="voiceToggleLabel">Speak</span>
+                </button>
+
+                <!-- Pricing Tiers Settings Button -->
+                <button onclick="openSettings()" title="Edit Pricing Tiers"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition">
+                    <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Pricing</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Shop / Starting Location Setup Card -->
+        <div class="relative bg-[#1e293b] border border-[#334155] rounded-2xl p-2.5 space-y-2 shadow-md">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#38bdf8]">Shop / Starting Location</span>
+                <button id="gpsToggleBtn" onclick="toggleGpsMode()"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-[#334155] text-[11px] font-bold text-slate-300 active:scale-95 transition">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-5.636-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-12.728l1.414 1.414m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                    </svg>
+                    <span id="gpsBtnText">Use GPS</span>
+                </button>
+            </div>
+
+            <!-- Separate Explicit Fields for Shop House No./Name + Street/Postcode -->
+            <form onsubmit="handleShopSearchSubmit(event)" class="space-y-1.5">
+                <div class="grid grid-cols-5 gap-1.5">
+                    <input id="shopHouseInput" type="text" placeholder="House No. / Shop Name"
+                        class="col-span-2 bg-[#0f172a] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2.5 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
+                    <input id="shopStreetInput" type="text" placeholder="Street or Shop Postcode"
+                        class="col-span-3 bg-[#0f172a] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2.5 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <!-- Locked Shop Badge -->
+                    <div id="lockedShopBadge" class="flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-950/70 border border-blue-500/30 text-[11px] text-sky-200">
+                        <span class="w-2 h-2 rounded-full bg-[#38bdf8] shrink-0"></span>
+                        <span id="lockedShopText" class="truncate font-semibold">No shop locked yet</span>
+                    </div>
+                    <button id="shopSearchBtn" type="submit"
+                        class="shrink-0 px-4 py-1.5 rounded-xl bg-[#2563eb] hover:bg-blue-500 text-xs font-extrabold text-white shadow-sm active:scale-95 transition">
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <!-- Interactive Nominatim Search Results Dropdown -->
+            <div id="shopSearchResults" class="hidden bg-[#0f172a] border border-blue-500/50 rounded-xl overflow-hidden shadow-2xl divide-y divide-[#1e293b]"></div>
+        </div>
+
+        <!-- Inline Status / Alert Banner -->
+        <div id="statusBanner" class="hidden rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between">
+            <span id="statusBannerText"></span>
+            <button onclick="hideBanner()" class="ml-2 opacity-75 hover:opacity-100 font-bold px-1">✕</button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. CENTRAL RECEIPT RESULT DISPLAY & VOICE / HANDS-FREE CONTROLS       -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 flex flex-col items-center justify-center my-2.5 space-y-3 w-full">
+
+        <!-- High-Contrast Price & Mileage Output Card -->
+        <div id="resultCard" class="w-full bg-[#1e293b] border-2 border-[#334155] rounded-3xl p-4 shadow-xl transition-all duration-200">
+            <div class="flex items-center justify-between border-b border-[#334155] pb-2.5 mb-2.5">
+                <div class="min-w-0 pr-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Customer Destination</span>
+                    <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
+                        <span id="displayHouseBadge" class="hidden text-xs font-black uppercase px-2 py-0.5 rounded-lg bg-blue-600/30 border border-blue-400/40 text-[#38bdf8]">No. --</span>
+                        <span id="displayPostcode" class="text-2xl font-black tracking-wide text-white">--- ---</span>
+                        <span id="routeBadge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-950 text-sky-300 border border-blue-500/30">Driving</span>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Distance</span>
+                    <div class="mt-0.5 flex items-baseline justify-end gap-1">
+                        <span id="displayMiles" class="text-3xl font-black text-[#38bdf8]">--</span>
+                        <span class="text-sm font-bold text-slate-400">mi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Massive Price Display for Receipt Writing -->
+            <div class="flex items-center justify-between bg-[#0f172a] rounded-2xl px-4 py-2.5 border border-[#334155]">
+                <div class="min-w-0 pr-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Receipt Price</span>
+                    <span id="displayTierLabel" class="text-[11px] text-slate-400 block truncate">Ready for postcode</span>
+                </div>
+                <div id="displayPrice" class="text-5xl font-black tracking-tight text-[#38bdf8] shrink-0">
+                    £--
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Control & Hands-Free Code Word Card -->
+        <div class="w-full bg-[#1e293b]/80 border border-[#334155] rounded-3xl p-3 flex flex-col items-center space-y-2.5 shadow-lg">
+            
+            <!-- Prominent Hands-Free Mode Toggle Bar -->
+            <div class="w-full flex items-center justify-between bg-[#0f172a] border border-[#334155] rounded-2xl px-3 py-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="wakeLockDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0" title="Screen Wake Lock Status"></span>
+                    <div class="min-w-0">
+                        <span class="text-xs font-extrabold text-white block leading-tight">Hands-Free Mode</span>
+                        <span class="text-[10px] text-sky-400 font-semibold block truncate">Code words: "Search" or "Look"</span>
+                    </div>
+                </div>
+                <button id="handsFreeToggleBtn" type="button" role="switch" aria-checked="false" onclick="toggleHandsFreeMode()"
+                    class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
+                    <span id="handsFreeToggleKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+                </button>
+            </div>
+
+            <!-- Giant One-Tap Microphone Button -->
+            <div class="relative flex flex-col items-center justify-center py-1">
+                <div id="micPulseRing" class="hidden absolute w-32 h-32 rounded-full bg-[#38bdf8]/35 animate-pulse-ring pointer-events-none"></div>
+
+                <button id="micButton" type="button" onclick="handleMicButtonTap()"
+                    class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-[#2563eb] to-blue-700 hover:from-blue-500 hover:to-blue-600 active:scale-95 shadow-[0_0_35px_rgba(37,99,235,0.45)] border-4 border-sky-300/30 flex flex-col items-center justify-center text-white transition-all duration-150">
+                    <svg id="micIcon" class="w-12 h-12 mb-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+                    </svg>
+                    <span id="micButtonText" class="text-[11px] font-black uppercase tracking-wider text-center px-2 leading-tight">Tap to Speak</span>
+                </button>
+            </div>
+
+            <!-- Live Recognition Status & NATO Decoded Badge -->
+            <div class="w-full text-center space-y-1">
+                <p id="micSubStatus" class="text-xs font-bold text-slate-300 min-h-[18px]">
+                    Tap mic & say postcode (NATO supported)
+                </p>
+                <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f172a] border border-blue-500/30 text-[11px] text-sky-300 max-w-full truncate"></div>
+            </div>
+        </div>
+
+        <!-- Backup Manual Text Input -->
+        <form onsubmit="handleManualSubmit(event)" class="w-full flex items-center gap-2">
+            <input id="manualPostcodeInput" type="text" placeholder="Type e.g. 20 ST3 8XD or ST3 8XD" maxlength="32"
+                class="flex-1 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-2xl px-3.5 py-2.5 text-sm font-bold uppercase text-white placeholder-slate-500 focus:outline-none">
+            <button type="submit"
+                class="px-4 py-2.5 rounded-2xl bg-[#2563eb] hover:bg-blue-500 text-sm font-extrabold text-white active:scale-95 transition">
+                Calculate
+            </button>
+        </form>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 3. RECENT RECEIPTS HISTORY                                            -->
+    <!-- ===================================================================== -->
+    <footer class="w-full bg-[#1e293b]/80 border border-[#334155] rounded-2xl p-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Recent Receipts</span>
+            <button onclick="clearHistory()" class="text-[11px] font-semibold text-slate-400 hover:text-white">Clear</button>
+        </div>
+        <div id="historyList" class="max-h-24 overflow-y-auto space-y-1.5 pr-1">
+            <p class="text-xs text-slate-500 text-center py-1.5">No postcodes checked yet</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 4. CUSTOMIZABLE PRICING TIERS SETTINGS MODAL                          -->
+    <!-- ===================================================================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="bg-[#1e293b] border border-[#334155] rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-[#334155] pb-3 shrink-0">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Delivery Pricing Tiers</h2>
+                    <p class="text-[11px] text-slate-400">Customize mileage limits & receipt prices</p>
+                </div>
+                <button onclick="closeSettings()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+
+            <div class="overflow-y-auto space-y-2.5 pr-1 flex-1">
+                <div id="tiersContainer" class="space-y-2 text-sm"></div>
+
+                <button type="button" onclick="addTierRow()"
+                    class="w-full py-2.5 rounded-2xl border border-dashed border-[#38bdf8]/50 text-xs font-bold text-[#38bdf8] hover:bg-blue-950/40 transition">
+                    + Add Tier
+                </button>
+
+                <!-- Over-Limit Extra Mile Rate -->
+                <div class="flex items-center justify-between bg-[#0f172a] p-3 rounded-2xl border border-[#334155] mt-2">
+                    <div>
+                        <span class="font-semibold text-slate-200 text-sm block">Over Max Tier</span>
+                        <span class="text-[11px] text-slate-400">Added per extra mile above highest tier</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-[#38bdf8] font-bold">+£</span>
+                        <input id="extraMileInput" type="number" step="0.10" min="0"
+                            class="w-20 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2.5 py-1.5 text-right font-bold text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2 border-t border-[#334155] shrink-0">
+                <button type="button" onclick="resetDefaultTiers()" class="px-4 py-3 rounded-2xl bg-slate-800 text-xs font-bold text-slate-300 hover:text-white">
+                    Reset Default
+                </button>
+                <button type="button" onclick="saveSettings()" class="flex-1 py-3 rounded-2xl bg-[#2563eb] hover:bg-blue-500 text-white font-extrabold text-sm active:scale-95 transition">
+                    Save Pricing
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. STATE & PERSISTENT STORAGE
+        // =====================================================================
+        const DEFAULT_TIERS = [
+            { maxMiles: 2.0, price: 1.50 },
+            { maxMiles: 3.0, price: 2.00 },
+            { maxMiles: 4.0, price: 3.00 },
+            { maxMiles: 5.0, price: 4.00 }
+        ];
+        const DEFAULT_EXTRA_PER_MILE = 1.00;
+
+        function loadStoredTiers() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('mp_tiers_v3'));
+                if (Array.isArray(raw) && raw.length > 0) return raw;
+            } catch (e) {}
+            return DEFAULT_TIERS.map(t => ({ ...t }));
+        }
+
+        let state = {
+            shopHouse: localStorage.getItem('mp_shop_house') || '',
+            shopStreet: localStorage.getItem('mp_shop_street') || '',
+            shopLockedLabel: localStorage.getItem('mp_shop_locked_label') || '',
+            shopCoords: JSON.parse(localStorage.getItem('mp_shop_coords') || 'null'),
+            useGps: localStorage.getItem('mp_use_gps') === 'true',
+            handsFreeMode: localStorage.getItem('mp_hands_free') === 'true',
+            speakEnabled: localStorage.getItem('mp_speak_enabled') !== 'false',
+            tiers: loadStoredTiers(),
+            extraPerMile: parseFloat(localStorage.getItem('mp_extra_per_mile')) || DEFAULT_EXTRA_PER_MILE,
+            history: JSON.parse(localStorage.getItem('mp_history') || '[]'),
+            isListening: false,
+            shouldKeepListening: false,
+            isSpeaking: false,
+            isProcessing: false
+        };
+
+        let recognition = null;
+        let wakeLock = null;
+        let restartTimer = null;
+        let lastSearchCandidates = [];
+
+        // =====================================================================
+        // 2. INITIALIZATION & SCREEN WAKE LOCK
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('shopHouseInput').value = state.shopHouse;
+            document.getElementById('shopStreetInput').value = state.shopStreet;
+            updateLockedShopBadge();
+            updateGpsButtonUI();
+            updateVoiceButtonUI();
+            updateHandsFreeToggleUI();
+            renderHistory();
+            initSpeechRecognition();
+
+            if (state.useGps) {
+                fetchCurrentGps(true);
+            }
+        });
+
+        // Re-acquire screen wake lock if tab becomes visible again during Hands-Free shift
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && state.handsFreeMode && state.shouldKeepListening) {
+                requestScreenWakeLock();
+            }
+        });
+
+        async function requestScreenWakeLock() {
+            const dot = document.getElementById('wakeLockDot');
+            if (!('wakeLock' in navigator)) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                return;
+            }
+            try {
+                if (!wakeLock) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => {
+                        wakeLock = null;
+                        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
+                    });
+                }
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8] shrink-0';
+            } catch (e) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
+            }
+        }
+
+        async function releaseScreenWakeLock() {
+            const dot = document.getElementById('wakeLockDot');
+            if (wakeLock) {
+                try {
+                    await wakeLock.release();
+                } catch (e) {}
+                wakeLock = null;
+            }
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
+        }
+
+        // =====================================================================
+        // 3. BANNERS & UI HELPERS
+        // =====================================================================
+        function showBanner(msg, type = 'error') {
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusBannerText');
+            banner.className = 'rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between border';
+            
+            if (type === 'error') {
+                banner.classList.add('bg-red-950/80', 'border-red-500/50', 'text-red-200');
+            } else if (type === 'warn') {
+                banner.classList.add('bg-amber-950/80', 'border-amber-500/50', 'text-amber-200');
+            } else {
+                banner.classList.add('bg-blue-950/85', 'border-[#38bdf8]/50', 'text-sky-200');
+            }
+            text.textContent = msg;
+        }
+
+        function hideBanner() {
+            document.getElementById('statusBanner').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 4. SHOP / STARTING LOCATION SEARCH & LOCK (NOMINATIM)
+        // =====================================================================
+        function updateLockedShopBadge() {
+            const textEl = document.getElementById('lockedShopText');
+            const badgeEl = document.getElementById('lockedShopBadge');
+            if (state.useGps) {
+                textEl.textContent = 'Using Live Phone GPS';
+                badgeEl.className = 'flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-900/60 border border-[#38bdf8]/50 text-[11px] text-sky-200';
+            } else if (state.shopLockedLabel && state.shopCoords) {
+                textEl.textContent = `Locked: ${state.shopLockedLabel}`;
+                badgeEl.className = 'flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-950/80 border border-blue-500/40 text-[11px] text-sky-200';
+            } else {
+                textEl.textContent = 'Enter shop details & tap Search';
+                badgeEl.className = 'flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0f172a] border border-[#334155] text-[11px] text-slate-400';
+            }
+        }
+
+        async function handleShopSearchSubmit(e) {
+            e.preventDefault();
+            const house = document.getElementById('shopHouseInput').value.trim();
+            const street = document.getElementById('shopStreetInput').value.trim();
+            const resultsBox = document.getElementById('shopSearchResults');
+
+            if (!house && !street) {
+                showBanner('Enter your Shop Name/Number or Postcode first.', 'warn');
+                return;
+            }
+
+            const btn = document.getElementById('shopSearchBtn');
+            btn.textContent = '...';
+            btn.disabled = true;
+            resultsBox.classList.add('hidden');
+
+            try {
+                const combinedQuery = [house, street].filter(Boolean).join(', ');
+                const candidates = await searchNominatimUK(combinedQuery, 5);
+
+                // If exact combined query yields nothing, retry with just street/postcode
+                let finalCandidates = candidates;
+                if (finalCandidates.length === 0 && street) {
+                    finalCandidates = await searchNominatimUK(street, 5);
+                }
+
+                if (finalCandidates.length === 0) {
+                    throw new Error(`No UK address found for "${combinedQuery}". Try adding a UK postcode.`);
+                }
+
+                lastSearchCandidates = finalCandidates;
+                renderShopSearchDropdown(finalCandidates, house);
+            } catch (err) {
+                showBanner(err.message, 'error');
+            } finally {
+                btn.textContent = 'Search';
+                btn.disabled = false;
+            }
+        }
+
+        async function searchNominatimUK(query, limit = 5) {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gb&limit=${limit}&q=${encodeURIComponent(query)}`;
+            const res = await fetch(url, {
+                headers: { 'Accept-Language': 'en-GB' }
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
+        function renderShopSearchDropdown(candidates, customHousePrefix) {
+            const box = document.getElementById('shopSearchResults');
+            box.innerHTML = candidates.map((item, idx) => {
+                const parts = item.display_name.split(',').map(s => s.trim());
+                const primary = parts.slice(0, 2).join(', ');
+                const secondary = parts.slice(2, 5).join(', ');
+                return `
+                    <button type="button" onclick="selectShopCandidate(${idx})"
+                        class="w-full text-left px-3 py-2.5 hover:bg-blue-950/70 active:bg-blue-900/70 transition flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${customHousePrefix ? customHousePrefix + ' · ' : ''}${primary}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${secondary}</p>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#2563eb] text-white mt-0.5">Select</span>
+                    </button>
+                `;
+            }).join('') + `
+                <button type="button" onclick="document.getElementById('shopSearchResults').classList.add('hidden')"
+                    class="w-full py-1.5 text-center text-[11px] font-bold text-slate-400 hover:text-white bg-slate-900/90">
+                    Close Search Results
+                </button>
+            `;
+            box.classList.remove('hidden');
+        }
+
+        function selectShopCandidate(index) {
+            const chosen = lastSearchCandidates[index];
+            if (!chosen) return;
+
+            const house = document.getElementById('shopHouseInput').value.trim();
+            const street = document.getElementById('shopStreetInput').value.trim();
+            const shortGeo = chosen.display_name.split(',').slice(0, 3).map(s => s.trim()).join(', ');
+
+            const displayLabel = house && !shortGeo.toLowerCase().startsWith(house.toLowerCase())
+                ? `${house}, ${shortGeo}`
+                : shortGeo;
+
+            state.shopHouse = house;
+            state.shopStreet = street;
+            state.shopLockedLabel = displayLabel;
+            state.shopCoords = {
+                lat: parseFloat(chosen.lat),
+                lon: parseFloat(chosen.lon)
+            };
+            state.useGps = false;
+
+            localStorage.setItem('mp_shop_house', state.shopHouse);
+            localStorage.setItem('mp_shop_street', state.shopStreet);
+            localStorage.setItem('mp_shop_locked_label', state.shopLockedLabel);
+            localStorage.setItem('mp_shop_coords', JSON.stringify(state.shopCoords));
+            localStorage.setItem('mp_use_gps', 'false');
+
+            document.getElementById('shopSearchResults').classList.add('hidden');
+            updateGpsButtonUI();
+            updateLockedShopBadge();
+            showBanner('Shop starting location locked!', 'success');
+            setTimeout(hideBanner, 2200);
+        }
+
+        function toggleGpsMode() {
+            state.useGps = !state.useGps;
+            localStorage.setItem('mp_use_gps', state.useGps);
+            updateGpsButtonUI();
+            updateLockedShopBadge();
+            if (state.useGps) {
+                fetchCurrentGps(false);
+            } else {
+                hideBanner();
+            }
+        }
+
+        function updateGpsButtonUI() {
+            const btn = document.getElementById('gpsToggleBtn');
+            const label = document.getElementById('gpsBtnText');
+            const houseInput = document.getElementById('shopHouseInput');
+            const streetInput = document.getElementById('shopStreetInput');
+            const searchBtn = document.getElementById('shopSearchBtn');
+
+            if (state.useGps) {
+                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2563eb] border border-sky-400/50 text-[11px] font-bold text-white active:scale-95 transition';
+                label.textContent = 'GPS Active';
+                houseInput.disabled = true;
+                streetInput.disabled = true;
+                searchBtn.disabled = true;
+                houseInput.classList.add('opacity-40');
+                streetInput.classList.add('opacity-40');
+                searchBtn.classList.add('opacity-40');
+            } else {
+                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-[#334155] text-[11px] font-bold text-slate-300 active:scale-95 transition';
+                label.textContent = 'Use GPS';
+                houseInput.disabled = false;
+                streetInput.disabled = false;
+                searchBtn.disabled = false;
+                houseInput.classList.remove('opacity-40');
+                streetInput.classList.remove('opacity-40');
+                searchBtn.classList.remove('opacity-40');
+            }
+        }
+
+        function fetchCurrentGps(silent = false) {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    const msg = 'GPS not supported on this device.';
+                    if (!silent) showBanner(msg, 'error');
+                    return reject(new Error(msg));
+                }
+                if (!silent) showBanner('Acquiring GPS fix...', 'warn');
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const coords = {
+                            lat: pos.coords.latitude,
+                            lon: pos.coords.longitude
+                        };
+                        if (!silent) {
+                            showBanner('GPS location locked.', 'success');
+                            setTimeout(hideBanner, 2000);
+                        }
+                        resolve(coords);
+                    },
+                    () => {
+                        const msg = 'GPS permission denied or unavailable. Lock your shop address instead.';
+                        showBanner(msg, 'error');
+                        reject(new Error(msg));
+                    },
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+                );
+            });
+        }
+
+        // =====================================================================
+        // 5. HANDS-FREE CODE WORD ("SEARCH" / "LOOK") & SPEECH RECOGNITION
+        // =====================================================================
+        function toggleHandsFreeMode() {
+            state.handsFreeMode = !state.handsFreeMode;
+            localStorage.setItem('mp_hands_free', state.handsFreeMode);
+            updateHandsFreeToggleUI();
+
+            if (state.handsFreeMode) {
+                requestScreenWakeLock();
+                if (!state.isListening) {
+                    startListeningSession();
+                } else {
+                    setMicUIState('listening');
+                }
+            } else {
+                state.shouldKeepListening = false;
+                clearTimeout(restartTimer);
+                releaseScreenWakeLock();
+                if (state.isListening && recognition) {
+                    try { recognition.abort(); } catch (e) {}
+                }
+                setMicUIState('idle');
+            }
+        }
+
+        function updateHandsFreeToggleUI() {
+            const btn = document.getElementById('handsFreeToggleBtn');
+            const knob = document.getElementById('handsFreeToggleKnob');
+            btn.setAttribute('aria-checked', state.handsFreeMode ? 'true' : 'false');
+
+            if (state.handsFreeMode) {
+                btn.classList.remove('bg-slate-700');
+                btn.classList.add('bg-[#2563eb]');
+                knob.classList.remove('translate-x-0');
+                knob.classList.add('translate-x-5');
+            } else {
+                btn.classList.add('bg-slate-700');
+                btn.classList.remove('bg-[#2563eb]');
+                knob.classList.add('translate-x-0');
+                knob.classList.remove('translate-x-5');
+            }
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                document.getElementById('micSubStatus').textContent = 'Voice not supported here — use text box below';
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-GB';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+            recognition.continuous = false; // Single-utterance cycles with auto-restart are most reliable on Android Chrome
+
+            recognition.onstart = () => {
+                state.isListening = true;
+                setMicUIState('listening');
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                let isFinal = false;
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                    if (event.results[i].isFinal) isFinal = true;
+                }
+
+                const cleanTranscript = transcript.trim();
+                if (!cleanTranscript) return;
+
+                if (state.handsFreeMode) {
+                    // Check for trigger word "search" or "look" (case-insensitive word boundary)
+                    const triggerMatch = cleanTranscript.match(/\b(search|look)\b\s*(.*)$/i);
+                    if (!triggerMatch) {
+                        document.getElementById('micSubStatus').textContent = `Ignored noise: "${cleanTranscript}"`;
+                        return;
+                    }
+
+                    const payloadAfterTrigger = (triggerMatch[2] || '').trim();
+                    const previewDecoded = decodeNatoAndNumbers(payloadAfterTrigger);
+                    document.getElementById('micSubStatus').textContent = `Code "${triggerMatch[1]}": "${previewDecoded || '...'}"`;
+
+                    if (isFinal && payloadAfterTrigger) {
+                        processDestinationQuery(payloadAfterTrigger, cleanTranscript);
+                    }
+                } else {
+                    // Manual Tap-to-Speak mode: process directly (also strip optional "search"/"look" if spoken)
+                    const optionalStrip = cleanTranscript.replace(/^.*?\b(search|look)\b\s*/i, '').trim() || cleanTranscript;
+                    const previewDecoded = decodeNatoAndNumbers(optionalStrip);
+                    document.getElementById('micSubStatus').textContent = `Heard: "${previewDecoded}"`;
+
+                    if (isFinal) {
+                        processDestinationQuery(optionalStrip, cleanTranscript);
+                    }
+                }
+            };
+
+            recognition.onerror = (event) => {
+                state.isListening = false;
+                if (event.error === 'aborted') return;
+
+                if (event.error === 'not-allowed') {
+                    state.shouldKeepListening = false;
+                    setMicUIState('idle');
+                    showBanner('Microphone permission blocked. Allow mic in Chrome site settings.', 'error');
+                    return;
+                }
+
+                if (!state.handsFreeMode) {
+                    setMicUIState('idle');
+                    if (event.error === 'no-speech') {
+                        document.getElementById('micSubStatus').textContent = 'No speech heard — tap mic to retry';
+                    } else {
+                        document.getElementById('micSubStatus').textContent = `Mic paused (${event.error}) — tap to retry`;
+                    }
+                }
+            };
+
+            recognition.onend = () => {
+                state.isListening = false;
+                if (state.handsFreeMode && state.shouldKeepListening && !state.isSpeaking && !state.isProcessing) {
+                    // Seamlessly resume listening for next "Search" or "Look" command
+                    clearTimeout(restartTimer);
+                    restartTimer = setTimeout(() => {
+                        if (state.handsFreeMode && state.shouldKeepListening && !state.isSpeaking && !state.isProcessing && !state.isListening) {
+                            try {
+                                recognition.start();
+                            } catch (e) {}
+                        }
+                    }, 220);
+                } else if (!state.handsFreeMode) {
+                    setMicUIState('idle');
+                }
+            };
+        }
+
+        function startListeningSession() {
+            if (!recognition) {
+                showBanner('Speech recognition unavailable. Use Google Chrome on Android.', 'error');
+                return;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                state.isSpeaking = false;
+            }
+            hideBanner();
+            if (state.handsFreeMode) {
+                state.shouldKeepListening = true;
+                requestScreenWakeLock();
+            }
+            try {
+                recognition.start();
+            } catch (e) {
+                try { recognition.abort(); } catch (err) {}
+                setTimeout(() => {
+                    try { recognition.start(); } catch (err) {}
+                }, 180);
+            }
+        }
+
+        function handleMicButtonTap() {
+            if (!recognition) {
+                showBanner('Voice recognition not supported here. Use Chrome on Android.', 'error');
+                return;
+            }
+
+            if (state.handsFreeMode) {
+                // Toggle active continuous shift listening on/off
+                if (state.shouldKeepListening || state.isListening) {
+                    state.shouldKeepListening = false;
+                    clearTimeout(restartTimer);
+                    releaseScreenWakeLock();
+                    try { recognition.abort(); } catch (e) {}
+                    state.isListening = false;
+                    setMicUIState('idle');
+                } else {
+                    startListeningSession();
+                }
+            } else {
+                // Single tap-to-speak utterance
+                if (state.isListening) {
+                    try { recognition.abort(); } catch (e) {}
+                    setTimeout(startListeningSession, 150);
+                } else {
+                    startListeningSession();
+                }
+            }
+        }
+
+        function setMicUIState(mode) {
+            const btn = document.getElementById('micButton');
+            const btnText = document.getElementById('micButtonText');
+            const pulseRing = document.getElementById('micPulseRing');
+            const subStatus = document.getElementById('micSubStatus');
+
+            if (mode === 'listening') {
+                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-[#38bdf8] to-[#2563eb] active:scale-95 shadow-[0_0_42px_rgba(56,189,248,0.65)] border-4 border-white/60 flex flex-col items-center justify-center text-white transition-all duration-150';
+                pulseRing.classList.remove('hidden');
+                if (state.handsFreeMode) {
+                    btnText.textContent = 'Hands-Free Active';
+                    subStatus.textContent = 'Listening for "Search ..." or "Look ..."';
+                } else {
+                    btnText.textContent = 'Listening...';
+                    subStatus.textContent = 'Say postcode now (e.g. "20 ST3 8XD")';
+                }
+            } else if (mode === 'processing') {
+                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-blue-600 to-indigo-700 border-4 border-sky-300/40 flex flex-col items-center justify-center text-white transition-all duration-150';
+                btnText.textContent = 'Checking...';
+                pulseRing.classList.add('hidden');
+            } else if (mode === 'speaking') {
+                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 border-4 border-sky-200/50 flex flex-col items-center justify-center text-white transition-all duration-150';
+                btnText.textContent = 'Speaking...';
+                pulseRing.classList.add('hidden');
+            } else {
+                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-[#2563eb] to-blue-700 hover:from-blue-500 hover:to-blue-600 active:scale-95 shadow-[0_0_35px_rgba(37,99,235,0.45)] border-4 border-sky-300/30 flex flex-col items-center justify-center text-white transition-all duration-150';
+                pulseRing.classList.add('hidden');
+                if (state.handsFreeMode) {
+                    btnText.textContent = 'Start Shift Mic';
+                    subStatus.textContent = 'Tap mic once to start Hands-Free Mode';
+                } else {
+                    btnText.textContent = 'Tap to Speak';
+                    subStatus.textContent = 'Tap mic & say postcode (NATO supported)';
+                }
+            }
+        }
+
+        function handleManualSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('manualPostcodeInput');
+            if (!input.value.trim()) return;
+            processDestinationQuery(input.value, input.value);
+            input.value = '';
+            input.blur();
+        }
+
+        // =====================================================================
+        // 6. FULL NATO PHONETIC + SPOKEN NUMBERS + HOUSE/POSTCODE DECODER
+        // =====================================================================
+        const NATO_MAP = {
+            'ALPHA': 'A', 'ALFA': 'A',
+            'BRAVO': 'B',
+            'CHARLIE': 'C',
+            'DELTA': 'D',
+            'ECHO': 'E',
+            'FOXTROT': 'F',
+            'GOLF': 'G',
+            'HOTEL': 'H',
+            'INDIA': 'I',
+            'JULIET': 'J', 'JULIETT': 'J',
+            'KILO': 'K',
+            'LIMA': 'L',
+            'MIKE': 'M',
+            'NOVEMBER': 'N',
+            'OSCAR': 'O',
+            'PAPA': 'P',
+            'QUEBEC': 'Q',
+            'ROMEO': 'R',
+            'SIERRA': 'S',
+            'TANGO': 'T',
+            'UNIFORM': 'U',
+            'VICTOR': 'V',
+            'WHISKEY': 'W', 'WHISKY': 'W',
+            'X-RAY': 'X', 'XRAY': 'X',
+            'YANKEE': 'Y',
+            'ZULU': 'Z'
+        };
+
+        const ONES_WORDS = {
+            'ZERO': 0, 'OH': 0, 'NOUGHT': 0,
+            'ONE': 1, 'TWO': 2, 'THREE': 3, 'FOUR': 4, 'FIVE': 5,
+            'SIX': 6, 'SEVEN': 7, 'EIGHT': 8, 'NINE': 9, 'TEN': 10,
+            'ELEVEN': 11, 'TWELVE': 12, 'THIRTEEN': 13, 'FOURTEEN': 14,
+            'FIFTEEN': 15, 'SIXTEEN': 16, 'SEVENTEEN': 17, 'EIGHTEEN': 18, 'NINETEEN': 19
+        };
+
+        const TENS_WORDS = {
+            'TWENTY': 20, 'THIRTY': 30, 'FORTY': 40, 'FIFTY': 50,
+            'SIXTY': 60, 'SEVENTY': 70, 'EIGHTY': 80, 'NINETY': 90
+        };
+
+        function decodeNatoAndNumbers(rawText) {
+            if (!rawText) return '';
+
+            // Preserve X-RAY before stripping punctuation
+            let cleaned = rawText
+                .toUpperCase()
+                .replace(/\bX[\s-]+RAY\b/g, 'X-RAY')
+                .replace(/[.,!?'"()]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const words = cleaned.split(' ');
+            const resultTokens = [];
+            let i = 0;
+
+            while (i < words.length) {
+                const w = words[i];
+
+                // 1. Check NATO phonetic word
+                if (NATO_MAP[w]) {
+                    resultTokens.push(NATO_MAP[w]);
+                    i++;
+                    continue;
+                }
+
+                // 2. Check compound spoken numbers (e.g., "one hundred twelve", "twenty four")
+                if (ONES_WORDS[w] !== undefined || TENS_WORDS[w] !== undefined) {
+                    let currentNum = 0;
+                    let consumed = false;
+
+                    // Handle "[1-9] hundred [and] [tens/ones]"
+                    if (ONES_WORDS[w] !== undefined && ONES_WORDS[w] >= 1 && ONES_WORDS[w] <= 9 && words[i + 1] === 'HUNDRED') {
+                        currentNum = ONES_WORDS[w] * 100;
+                        i += 2;
+                        if (words[i] === 'AND') i++;
+
+                        if (i < words.length && TENS_WORDS[words[i]] !== undefined) {
+                            currentNum += TENS_WORDS[words[i]];
+                            i++;
+                            if (i < words.length && ONES_WORDS[words[i]] !== undefined && ONES_WORDS[words[i]] >= 1 && ONES_WORDS[words[i]] <= 9) {
+                                currentNum += ONES_WORDS[words[i]];
+                                i++;
+                            }
+                        } else if (i < words.length && ONES_WORDS[words[i]] !== undefined) {
+                            currentNum += ONES_WORDS[words[i]];
+                            i++;
+                        }
+                        resultTokens.push(String(currentNum));
+                        consumed = true;
+                    }
+                    // Handle "twenty [four]"
+                    else if (TENS_WORDS[w] !== undefined) {
+                        currentNum = TENS_WORDS[w];
+                        i++;
+                        if (i < words.length && ONES_WORDS[words[i]] !== undefined && ONES_WORDS[words[i]] >= 1 && ONES_WORDS[words[i]] <= 9) {
+                            currentNum += ONES_WORDS[words[i]];
+                            i++;
+                        }
+                        resultTokens.push(String(currentNum));
+                        consumed = true;
+                    }
+                    // Single digit or teen word (e.g. "three", "eight", "twelve")
+                    else if (ONES_WORDS[w] !== undefined) {
+                        resultTokens.push(String(ONES_WORDS[w]));
+                        i++;
+                        consumed = true;
+                    }
+
+                    if (consumed) continue;
+                }
+
+                // 3. Keep standard alphanumeric token
+                resultTokens.push(w);
+                i++;
+            }
+
+            return resultTokens.join(' ').trim();
+        }
+
+        function parseHouseAndPostcode(rawInput) {
+            if (!rawInput) return null;
+
+            const decoded = decodeNatoAndNumbers(rawInput);
+
+            // Standard UK Postcode pattern at the end of the decoded phrase
+            const ukPostcodeRegex = /([A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2})\s*$/i;
+            const match = decoded.match(ukPostcodeRegex);
+
+            if (match) {
+                const rawPc = match[1].replace(/\s+/g, '').toUpperCase();
+                const formattedPc = rawPc.slice(0, -3) + ' ' + rawPc.slice(-3);
+
+                let prefix = decoded.slice(0, match.index).trim();
+                // Clean common filler words before house/flat number while preserving "FLAT 2" or "20A"
+                prefix = prefix
+                    .replace(/^(NUMBER|NO\.?|HOUSE|DOOR|TO|FOR)\s+/i, '')
+                    .replace(/[^A-Z0-9\s\-\/]/gi, '')
+                    .trim();
+
+                return {
+                    houseNumber: prefix || '',
+                    postcode: formattedPc,
+                    decodedText: decoded
+                };
+            }
+
+            // Compact fallback without spaces (e.g. "20ST38XD" or "ST38XD")
+            const compact = decoded.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+            const compactFullMatch = compact.match(/^(\d+[A-Z]?)([A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/);
+            if (compactFullMatch) {
+                const rawPc = compactFullMatch[2];
+                return {
+                    houseNumber: compactFullMatch[1],
+                    postcode: rawPc.slice(0, -3) + ' ' + rawPc.slice(-3),
+                    decodedText: decoded
+                };
+            }
+
+            const compactPcOnly = compact.match(/^([A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/);
+            if (compactPcOnly) {
+                const rawPc = compactPcOnly[1];
+                return {
+                    houseNumber: '',
+                    postcode: rawPc.slice(0, -3) + ' ' + rawPc.slice(-3),
+                    decodedText: decoded
+                };
+            }
+
+            return null;
+        }
+
+        // =====================================================================
+        // 7. GEOCODING, OSRM DRIVING DISTANCE & PRICING CALCULATION
+        // =====================================================================
+        async function geocodeDestination(houseNumber, formattedPostcode) {
+            // 1. If a house number was provided, try HouseNo + Postcode via Nominatim first
+            if (houseNumber) {
+                try {
+                    const houseResults = await searchNominatimUK(`${houseNumber} ${formattedPostcode}`, 1);
+                    if (houseResults.length > 0) {
+                        return {
+                            lat: parseFloat(houseResults[0].lat),
+                            lon: parseFloat(houseResults[0].lon),
+                            postcode: formattedPostcode,
+                            exactHouse: true
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Fallback / Primary Postcode Lookup via Nominatim UK
+            const pcResults = await searchNominatimUK(formattedPostcode, 1);
+            if (pcResults.length > 0) {
+                return {
+                    lat: parseFloat(pcResults[0].lat),
+                    lon: parseFloat(pcResults[0].lon),
+                    postcode: formattedPostcode,
+                    exactHouse: false
+                };
+            }
+
+            // 3. Secondary authoritative UK postcode lookup (postcodes.io)
+            const stripped = formattedPostcode.replace(/\s+/g, '');
+            const pcRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(stripped)}`);
+            if (pcRes.ok) {
+                const pcData = await pcRes.json();
+                if (pcData.status === 200 && pcData.result) {
+                    return {
+                        lat: pcData.result.latitude,
+                        lon: pcData.result.longitude,
+                        postcode: pcData.result.postcode,
+                        exactHouse: false
+                    };
+                }
+            }
+
+            throw new Error(`Could not find UK postcode "${formattedPostcode}".`);
+        }
+
+        async function getDrivingDistanceMiles(origin, dest) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5500);
+
+                const url = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${dest.lon},${dest.lat}?overview=false`;
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!res.ok) throw new Error('Routing service busy');
+                const data = await res.json();
+
+                if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                    const meters = data.routes[0].distance;
+                    const miles = Math.round((meters / 1609.344) * 10) / 10;
+                    return { miles, isEstimated: false };
+                }
+                throw new Error('No driving route returned');
+            } catch (e) {
+                // Graceful fallback warning + road-adjusted distance estimate
+                showBanner('Routing server slow — showing estimated road distance.', 'warn');
+                const R = 3958.8;
+                const dLat = (dest.lat - origin.lat) * Math.PI / 180;
+                const dLon = (dest.lon - origin.lon) * Math.PI / 180;
+                const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                          Math.cos(origin.lat * Math.PI / 180) * Math.cos(dest.lat * Math.PI / 180) *
+                          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                const estMiles = Math.round((R * c * 1.25) * 10) / 10;
+                return { miles: estMiles, isEstimated: true };
+            }
+        }
+
+        function calculateDeliveryPrice(miles) {
+            const sortedTiers = [...state.tiers].sort((a, b) => a.maxMiles - b.maxMiles);
+            let price = 0;
+            let tierDesc = '';
+            let matched = false;
+            let prevMax = 0;
+
+            for (const tier of sortedTiers) {
+                if (miles <= tier.maxMiles) {
+                    price = Number(tier.price);
+                    const startRange = prevMax === 0 ? '0' : (prevMax + 0.01).toFixed(2);
+                    tierDesc = `Tier: ${startRange}–${tier.maxMiles.toFixed(1)} mi`;
+                    matched = true;
+                    break;
+                }
+                prevMax = tier.maxMiles;
+            }
+
+            if (!matched) {
+                const topTier = sortedTiers[sortedTiers.length - 1] || { maxMiles: 5.0, price: 4.00 };
+                const extraMiles = Math.ceil(miles - topTier.maxMiles);
+                price = Number(topTier.price) + (extraMiles * Number(state.extraPerMile));
+                tierDesc = `Over ${topTier.maxMiles.toFixed(1)} mi (+${extraMiles} extra mi)`;
+            }
+
+            const priceFormatted = Number.isInteger(price) ? `£${price}` : `£${price.toFixed(2)}`;
+            return { price, priceFormatted, tierDesc };
+        }
+
+        async function processDestinationQuery(rawPayload, originalSpokenText = '') {
+            if (state.isProcessing) return;
+            state.isProcessing = true;
+            hideBanner();
+
+            // Pause speech recognition during network lookup & TTS readout
+            if (state.isListening && recognition) {
+                try { recognition.abort(); } catch (e) {}
+            }
+            setMicUIState('processing');
+
+            const parsed = parseHouseAndPostcode(rawPayload);
+            const badgeEl = document.getElementById('decodedBadge');
+
+            if (!parsed || !parsed.postcode) {
+                state.isProcessing = false;
+                badgeEl.classList.add('hidden');
+                showBanner(`Could not find a valid UK postcode in "${rawPayload}".`, 'error');
+                resumeAfterTurn();
+                return;
+            }
+
+            const { houseNumber, postcode } = parsed;
+
+            // Show subtle Heard + Decoded badge
+            const decodedSummary = `${houseNumber ? 'No. ' + houseNumber + ' • ' : ''}${postcode}`;
+            badgeEl.textContent = `Heard: "${originalSpokenText || rawPayload}" → ${decodedSummary}`;
+            badgeEl.classList.remove('hidden');
+
+            updateHouseBadge(houseNumber);
+            document.getElementById('displayPostcode').textContent = postcode;
+            document.getElementById('micSubStatus').textContent = `Calculating ${decodedSummary}...`;
+
+            try {
+                // 1. Resolve Shop / Origin Coordinates
+                let originCoords = null;
+                if (state.useGps) {
+                    originCoords = await fetchCurrentGps(true);
+                } else {
+                    if (!state.shopCoords) {
+                        throw new Error('Lock your Shop Location at the top (or tap "Use GPS") first.');
+                    }
+                    originCoords = state.shopCoords;
+                }
+
+                // 2. Geocode Destination (House No + Postcode with Postcode fallback)
+                const destGeo = await geocodeDestination(houseNumber, postcode);
+                document.getElementById('displayPostcode').textContent = destGeo.postcode;
+
+                // 3. Calculate Real Road Driving Miles via OSRM
+                const routeResult = await getDrivingDistanceMiles(originCoords, destGeo);
+
+                // 4. Calculate Receipt Price from Tiers
+                const pricing = calculateDeliveryPrice(routeResult.miles);
+
+                // 5. Update High-Contrast Result Card
+                updateResultDisplay(houseNumber, destGeo.postcode, routeResult.miles, routeResult.isEstimated, pricing);
+
+                // 6. Save to Recent Receipts History
+                addToHistory({
+                    houseNumber,
+                    postcode: destGeo.postcode,
+                    miles: routeResult.miles,
+                    price: pricing.priceFormatted,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+
+                // 7. Speak Result into Earphones & Resume Listening
+                state.isProcessing = false;
+                speakResultAndResume(houseNumber, destGeo.postcode, routeResult.miles, pricing.price);
+
+            } catch (err) {
+                state.isProcessing = false;
+                showBanner(err.message, 'error');
+                speakTextAndResume('Sorry, postcode not found.');
+            }
+        }
+
+        function updateHouseBadge(houseNumber) {
+            const badge = document.getElementById('displayHouseBadge');
+            if (houseNumber) {
+                badge.textContent = `No. ${houseNumber}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function updateResultDisplay(houseNumber, postcode, miles, isEstimated, pricing) {
+            const card = document.getElementById('resultCard');
+            updateHouseBadge(houseNumber);
+            document.getElementById('displayPostcode').textContent = postcode;
+            document.getElementById('displayMiles').textContent = miles.toFixed(1);
+            document.getElementById('displayPrice').textContent = pricing.priceFormatted;
+            document.getElementById('displayTierLabel').textContent = pricing.tierDesc;
+
+            const badge = document.getElementById('routeBadge');
+            badge.classList.remove('hidden');
+            if (isEstimated) {
+                badge.textContent = 'Est. Road';
+                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-500/30';
+            } else {
+                badge.textContent = 'Driving';
+                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-950 text-sky-300 border border-blue-500/30';
+            }
+
+            card.classList.add('border-[#38bdf8]');
+            setTimeout(() => card.classList.remove('border-[#38bdf8]'), 1000);
+        }
+
+        // =====================================================================
+        // 8. EARPHONE SPEECH SYNTHESIS + AUTO-RESUME LISTENING
+        // =====================================================================
+        function toggleVoiceReadout() {
+            state.speakEnabled = !state.speakEnabled;
+            localStorage.setItem('mp_speak_enabled', state.speakEnabled);
+            updateVoiceButtonUI();
+        }
+
+        function updateVoiceButtonUI() {
+            const btn = document.getElementById('voiceToggleBtn');
+            const iconOn = document.getElementById('voiceIconOn');
+            const iconOff = document.getElementById('voiceIconOff');
+            const label = document.getElementById('voiceToggleLabel');
+
+            if (state.speakEnabled) {
+                btn.classList.remove('text-slate-500');
+                btn.classList.add('text-[#38bdf8]');
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                label.textContent = 'Speak';
+            } else {
+                btn.classList.add('text-slate-500');
+                btn.classList.remove('text-[#38bdf8]');
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                label.textContent = 'Muted';
+            }
+        }
+
+        function speakResultAndResume(houseNumber, postcode, miles, price) {
+            const pounds = Math.floor(price);
+            const pence = Math.round((price - pounds) * 100);
+            let priceSpeech = `${pounds} pound${pounds === 1 ? '' : 's'}`;
+            if (pence > 0) {
+                priceSpeech += ` ${pence}`;
+            }
+
+            // Spell out postcode clearly so TTS reads letters cleanly in earphones
+            const parts = postcode.split(' ');
+            const spelledPostcode = parts.map(part => part.split('').join(' ')).join(', ');
+            const prefix = houseNumber ? `Number ${houseNumber}, ${spelledPostcode}. ` : `${spelledPostcode}. `;
+            const speechSentence = `${prefix}${miles.toFixed(1)} miles. ${priceSpeech}.`;
+
+            speakTextAndResume(speechSentence);
+        }
+
+        function speakTextAndResume(text) {
+            if (!state.speakEnabled || !('speechSynthesis' in window)) {
+                resumeAfterTurn();
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            state.isSpeaking = true;
+            setMicUIState('speaking');
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-GB';
+            utterance.rate = 1.05;
+
+            let finished = false;
+            const onDone = () => {
+                if (finished) return;
+                finished = true;
+                state.isSpeaking = false;
+                resumeAfterTurn();
+            };
+
+            utterance.onend = onDone;
+            utterance.onerror = onDone;
+
+            // Safety timeout in case Android TTS hangs without firing onend
+            setTimeout(onDone, 6500);
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function resumeAfterTurn() {
+            if (state.handsFreeMode && state.shouldKeepListening) {
+                setMicUIState('listening');
+                clearTimeout(restartTimer);
+                restartTimer = setTimeout(() => {
+                    if (state.handsFreeMode && state.shouldKeepListening && !state.isListening && !state.isSpeaking) {
+                        try {
+                            recognition.start();
+                        } catch (e) {}
+                    }
+                }, 250);
+            } else {
+                setMicUIState('idle');
+            }
+        }
+
+        // =====================================================================
+        // 9. RECENT HISTORY & PRICING SETTINGS MODAL
+        // =====================================================================
+        function addToHistory(entry) {
+            state.history.unshift(entry);
+            if (state.history.length > 10) state.history.pop();
+            localStorage.setItem('mp_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (state.history.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-1.5">No postcodes checked yet</p>';
+                return;
+            }
+
+            container.innerHTML = state.history.map(item => {
+                const fullQuery = `${item.houseNumber ? item.houseNumber + ' ' : ''}${item.postcode}`;
+                return `
+                <div onclick="processDestinationQuery('${fullQuery}', '${fullQuery}')"
+                    class="flex items-center justify-between bg-[#0f172a] hover:bg-slate-900 border border-[#334155] rounded-xl px-3 py-2 cursor-pointer active:scale-[0.99] transition">
+                    <div class="flex items-center gap-2 min-w-0">
+                        ${item.houseNumber ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-blue-900/70 text-[#38bdf8] shrink-0">No.${item.houseNumber}</span>` : ''}
+                        <span class="text-xs font-black text-white tracking-wide truncate">${item.postcode}</span>
+                        <span class="text-[11px] font-semibold text-blue-400 shrink-0">${item.miles.toFixed(1)} mi</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="text-[10px] text-slate-500">${item.time}</span>
+                        <span class="text-sm font-black text-[#38bdf8]">${item.price}</span>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function clearHistory() {
+            state.history = [];
+            localStorage.removeItem('mp_history');
+            renderHistory();
+        }
+
+        let draftTiers = [];
+
+        function openSettings() {
+            draftTiers = state.tiers.map(t => ({ ...t }));
+            document.getElementById('extraMileInput').value = state.extraPerMile;
+            renderTierRows();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function renderTierRows() {
+            const container = document.getElementById('tiersContainer');
+            container.innerHTML = draftTiers.map((tier, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-[#0f172a] p-2.5 rounded-2xl border border-[#334155]">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-semibold text-slate-400">Up to</span>
+                        <input type="number" step="0.1" min="0.1" value="${tier.maxMiles}"
+                            onchange="updateDraftTier(${idx}, 'maxMiles', this.value)"
+                            class="w-16 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2 py-1.5 text-center font-bold text-white focus:outline-none">
+                        <span class="text-xs font-semibold text-slate-400">mi</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[#38bdf8] font-bold">£</span>
+                        <input type="number" step="0.10" min="0" value="${tier.price}"
+                            onchange="updateDraftTier(${idx}, 'price', this.value)"
+                            class="w-20 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2 py-1.5 text-right font-bold text-white focus:outline-none">
+                        ${draftTiers.length > 1 ? `
+                            <button type="button" onclick="removeTierRow(${idx})" class="ml-1 p-1.5 text-slate-500 hover:text-red-400 font-bold" title="Remove Tier">✕</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDraftTier(index, field, val) {
+            draftTiers[index][field] = parseFloat(val) || 0;
+        }
+
+        function addTierRow() {
+            const last = draftTiers[draftTiers.length - 1] || { maxMiles: 5.0, price: 4.00 };
+            draftTiers.push({
+                maxMiles: Math.round((last.maxMiles + 1.0) * 10) / 10,
+                price: Math.round((last.price + 1.00) * 100) / 100
+            });
+            renderTierRows();
+        }
+
+        function removeTierRow(index) {
+            if (draftTiers.length <= 1) return;
+            draftTiers.splice(index, 1);
+            renderTierRows();
+        }
+
+        function saveSettings() {
+            state.tiers = draftTiers
+                .filter(t => t.maxMiles > 0)
+                .sort((a, b) => a.maxMiles - b.maxMiles);
+            state.extraPerMile = parseFloat(document.getElementById('extraMileInput').value) || 0;
+
+            localStorage.setItem('mp_tiers_v3', JSON.stringify(state.tiers));
+            localStorage.setItem('mp_extra_per_mile', state.extraPerMile);
+            closeSettings();
+            showBanner('Pricing tiers saved!', 'success');
+            setTimeout(hideBanner, 2000);
+        }
+
+        function resetDefaultTiers() {
+            draftTiers = DEFAULT_TIERS.map(t => ({ ...t }));
+            document.getElementById('extraMileInput').value = DEFAULT_EXTRA_PER_MILE;
+            renderTierRows();
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>MilePrice UK - Voice Delivery Calculator</title>
     
     <!-- Dynamic PWA Web App Manifest via Data URI -->
