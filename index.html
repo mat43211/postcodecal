@@ -307,10 +307,26 @@
         </div>
 
         <!-- Compact Voice Control & Hands-Free Code Word Card -->
-        <div class="w-full theme-card border rounded-3xl p-2.5 flex flex-col items-center space-y-2 shadow-lg">
+        <div class="w-full theme-card border rounded-3xl p-3 flex flex-col items-center space-y-2.5 shadow-lg">
             
-            <!-- Prominent Hands-Free Mode Toggle Bar -->
-            <div class="w-full flex items-center justify-between theme-sub border rounded-2xl px-3 py-1.5">
+            <!-- Enlarged One-Tap Microphone Button at Top of Card -->
+            <div class="w-full flex flex-col items-center justify-center pt-1">
+                <div class="relative flex items-center justify-center">
+                    <div id="micPulseRing" class="hidden absolute w-40 h-40 rounded-full animate-pulse-ring pointer-events-none" style="background-color: var(--accent-glow);"></div>
+
+                    <button id="micButton" type="button" onclick="handleMicButtonTap()"
+                        class="relative z-10 w-36 h-36 rounded-full theme-primary-btn active:scale-95 border-4 border-white/25 flex flex-col items-center justify-center transition-all duration-150"
+                        style="box-shadow: 0 0 32px var(--accent-glow);">
+                        <svg id="micIcon" class="w-12 h-12 mb-1.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+                        </svg>
+                        <span id="micButtonText" class="text-xs font-black uppercase tracking-wider text-center px-2 leading-tight">Tap to Speak</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hands-Free Mode Toggle Bar (Moved Below Mic Button) -->
+            <div class="w-full flex items-center justify-between theme-sub border rounded-2xl px-3 py-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span id="wakeLockDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0" title="Screen Wake Lock Status"></span>
                     <div class="min-w-0">
@@ -324,28 +340,10 @@
                 </button>
             </div>
 
-            <!-- One-Tap Microphone Button & Live Status -->
-            <div class="w-full flex flex-col items-center justify-center py-2 space-y-2">
-                <div class="relative flex items-center justify-center">
-                    <div id="micPulseRing" class="hidden absolute w-32 h-32 rounded-full animate-pulse-ring pointer-events-none" style="background-color: var(--accent-glow);"></div>
-
-                    <button id="micButton" type="button" onclick="handleMicButtonTap()"
-                        class="relative z-10 w-28 h-28 rounded-full theme-primary-btn active:scale-95 border-4 border-white/25 flex flex-col items-center justify-center transition-all duration-150"
-                        style="box-shadow: 0 0 28px var(--accent-glow);">
-                        <svg id="micIcon" class="w-10 h-10 mb-1" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
-                        </svg>
-                        <span id="micButtonText" class="text-[11px] font-black uppercase tracking-wider text-center px-1 leading-tight">Tap to Speak</span>
-                    </button>
-                </div>
-
-                <!-- Live Recognition Status & NATO Decoded Badge -->
-                <div class="w-full text-center space-y-1 px-2">
-                    <p id="micSubStatus" class="text-xs font-bold theme-muted-text leading-snug">
-                        Tap mic & say postcode (NATO supported)
-                    </p>
-                    <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg theme-sub border text-[11px] theme-accent-text max-w-full truncate"></div>
-                </div>
+            <!-- Live Recognition Status & NATO Decoded Badge (Hidden When Idle) -->
+            <div id="voiceStatusWrap" class="hidden w-full text-center space-y-1 px-2">
+                <p id="micSubStatus" class="hidden text-xs font-bold theme-muted-text leading-snug"></p>
+                <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg theme-sub border text-[11px] theme-accent-text max-w-full truncate"></div>
             </div>
         </div>
     </main>
@@ -980,7 +978,7 @@
                     }
 
                     if (!matchedCommand) {
-                        document.getElementById('micSubStatus').textContent = `Ignored: "${bestTranscript}" (say "Search" or "Look")`;
+                        setVoiceStatusText(`Ignored: "${bestTranscript}" (say "Search" or "Look")`);
                         return;
                     }
 
@@ -993,7 +991,7 @@
                         }
                     }
 
-                    document.getElementById('micSubStatus').textContent = `Command: "${chosenPayload}"`;
+                    setVoiceStatusText(`Command: "${chosenPayload}"`);
                     processDestinationQuery(chosenPayload, chosenPayload, true);
                     return;
                 }
@@ -1006,7 +1004,7 @@
                     }
                 }
 
-                document.getElementById('micSubStatus').textContent = `Heard: "${chosenTranscript}"`;
+                setVoiceStatusText(`Heard: "${chosenTranscript}"`);
                 processDestinationQuery(chosenTranscript, chosenTranscript, false);
             };
 
@@ -1061,6 +1059,7 @@
             }
             hideBanner();
             document.getElementById('decodedBadge').classList.add('hidden');
+            updateVoiceStatusVisibility();
             try {
                 recognition.start();
             } catch (e) {
@@ -1096,25 +1095,48 @@
                 try { recognition.stop(); } catch (e) {}
                 state.isListening = false;
                 setMicUIState('idle');
-                return;
+            } else {
+                startListening();
             }
+        }
 
-            startListening();
+        function updateVoiceStatusVisibility() {
+            const wrap = document.getElementById('voiceStatusWrap');
+            const subStatus = document.getElementById('micSubStatus');
+            const decodedBadge = document.getElementById('decodedBadge');
+            const hasSub = !subStatus.classList.contains('hidden') && subStatus.textContent.trim().length > 0;
+            const hasBadge = !decodedBadge.classList.contains('hidden') && decodedBadge.textContent.trim().length > 0;
+            if (hasSub || hasBadge) {
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function setVoiceStatusText(text) {
+            const subStatus = document.getElementById('micSubStatus');
+            if (text && text.trim().length > 0) {
+                subStatus.textContent = text;
+                subStatus.classList.remove('hidden');
+            } else {
+                subStatus.textContent = '';
+                subStatus.classList.add('hidden');
+            }
+            updateVoiceStatusVisibility();
         }
 
         function setMicUIState(mode) {
             const btnText = document.getElementById('micButtonText');
             const pulseRing = document.getElementById('micPulseRing');
-            const subStatus = document.getElementById('micSubStatus');
 
             if (mode === 'listening') {
                 pulseRing.classList.remove('hidden');
                 if (state.handsFreeMode) {
                     btnText.textContent = 'Listening';
-                    subStatus.textContent = 'Listening for "Search ..." or "Look ..."';
+                    setVoiceStatusText('Listening for "Search ..." or "Look ..."');
                 } else {
                     btnText.textContent = 'Listening';
-                    subStatus.textContent = 'Say postcode now (e.g. "20 ST3 8XD")';
+                    setVoiceStatusText('Say postcode now (e.g. "20 ST3 8XD")');
                 }
             } else if (mode === 'processing') {
                 btnText.textContent = 'Wait...';
@@ -1126,10 +1148,10 @@
                 pulseRing.classList.add('hidden');
                 if (state.handsFreeMode) {
                     btnText.textContent = 'Start Mic';
-                    subStatus.textContent = 'Tap mic once to start Hands-Free Mode';
+                    setVoiceStatusText('Tap mic once to start Hands-Free Mode');
                 } else {
                     btnText.textContent = 'Tap to Speak';
-                    subStatus.textContent = 'Tap mic & say postcode (NATO supported)';
+                    setVoiceStatusText('');
                 }
             }
         }
@@ -1171,7 +1193,7 @@
             } else {
                 decodedBadge.classList.add('hidden');
             }
-
+            updateVoiceStatusVisibility();
             state.isProcessing = true;
             if (state.handsFreeMode && state.isListening) {
                 clearTimeout(restartTimer);
