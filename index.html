@@ -41,10 +41,83 @@
         button, input, select {
             touch-action: manipulation;
         }
+        /* Theme Variables: High-Vis Charcoal & Amber-Yellow (Default), Electric Blue, Daylight White */
+        :root, [data-theme="highvis"] {
+            --bg-main: #090d16;
+            --bg-card: #121826;
+            --bg-sub: #06090f;
+            --border-color: #263147;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-main: #facc15;
+            --accent-btn: #eab308;
+            --accent-btn-hover: #facc15;
+            --accent-btn-text: #090d16;
+            --accent-glow: rgba(250, 204, 21, 0.42);
+            --badge-bg: rgba(250, 204, 21, 0.14);
+            --badge-border: rgba(250, 204, 21, 0.42);
+        }
+        [data-theme="blue"] {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-sub: #0f172a;
+            --border-color: #334155;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-main: #38bdf8;
+            --accent-btn: #2563eb;
+            --accent-btn-hover: #3b82f6;
+            --accent-btn-text: #ffffff;
+            --accent-glow: rgba(37, 99, 235, 0.45);
+            --badge-bg: rgba(37, 99, 235, 0.22);
+            --badge-border: rgba(56, 189, 248, 0.45);
+        }
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-sub: #e2e8f0;
+            --border-color: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-main: #b45309;
+            --accent-btn: #1d4ed8;
+            --accent-btn-hover: #2563eb;
+            --accent-btn-text: #ffffff;
+            --accent-glow: rgba(29, 78, 216, 0.32);
+            --badge-bg: rgba(245, 158, 11, 0.16);
+            --badge-border: rgba(180, 83, 9, 0.4);
+        }
+
         body {
-            background-color: #0f172a;
-            color: #f8fafc;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
             -webkit-tap-highlight-color: transparent;
+        }
+        .theme-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+        }
+        .theme-sub {
+            background-color: var(--bg-sub);
+            border-color: var(--border-color);
+        }
+        .theme-accent-text {
+            color: var(--accent-main);
+        }
+        .theme-muted-text {
+            color: var(--text-secondary);
+        }
+        .theme-primary-btn {
+            background-color: var(--accent-btn);
+            color: var(--accent-btn-text);
+        }
+        .theme-primary-btn:hover {
+            background-color: var(--accent-btn-hover);
+        }
+        .theme-badge {
+            background-color: var(--badge-bg);
+            border-color: var(--badge-border);
+            color: var(--accent-main);
         }
         /* Custom sleek scrollbar */
         ::-webkit-scrollbar {
@@ -52,15 +125,15 @@
             height: 5px;
         }
         ::-webkit-scrollbar-track {
-            background: #0f172a;
+            background: var(--bg-main);
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: var(--border-color);
             border-radius: 9999px;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-3.5 py-3 select-none bg-[#0f172a] text-slate-50">
+<body class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-3.5 py-3 select-none">
 
     <!-- ===================================================================== -->
     <!-- 1. TOP HEADER & SHOP STARTING LOCATION SETUP                          -->
@@ -69,35 +142,35 @@
         <!-- App Title & Quick Controls -->
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-[#38bdf8] shadow-inner">
+                <div class="w-9 h-9 rounded-xl theme-badge border flex items-center justify-center shadow-inner">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-base font-extrabold tracking-tight text-white leading-none">MilePrice <span class="text-[#38bdf8]">UK</span></h1>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Kitchen Voice Receipt Calculator</p>
+                    <h1 class="text-base font-extrabold tracking-tight leading-none">MilePrice <span class="theme-accent-text">UK</span></h1>
+                    <p class="text-[11px] theme-muted-text mt-0.5">Kitchen Voice Receipt Calculator</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-1.5">
                 <!-- Earphone Voice Readout Toggle -->
                 <button id="voiceToggleBtn" onclick="toggleVoiceReadout()" title="Toggle Earphone Voice Readout"
-                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-xs font-bold text-[#38bdf8] active:scale-95 transition">
+                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl theme-card border text-xs font-bold theme-accent-text active:scale-95 transition">
                     <svg id="voiceIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
                     </svg>
-                    <svg id="voiceIconOff" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <svg id="voiceIconOff" class="w-4 h-4 hidden theme-muted-text" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
                     </svg>
                     <span id="voiceToggleLabel">Speak</span>
                 </button>
 
-                <!-- Pricing Tiers Settings Button -->
-                <button onclick="openSettings()" title="Edit Pricing Tiers"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition">
-                    <svg class="w-4 h-4 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <!-- Pricing Tiers & Theme Settings Button -->
+                <button onclick="openSettings()" title="Edit Pricing Tiers & Theme"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl theme-card border text-xs font-bold active:scale-95 transition">
+                    <svg class="w-4 h-4 theme-accent-text" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -107,11 +180,11 @@
         </div>
 
         <!-- Shop / Starting Location Setup Card -->
-        <div class="relative bg-[#1e293b] border border-[#334155] rounded-2xl p-2.5 space-y-2 shadow-md">
+        <div class="relative theme-card border rounded-2xl p-2.5 space-y-2 shadow-md">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#38bdf8]">Shop / Starting Location</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider theme-accent-text">Shop / Starting Location</span>
                 <button id="gpsToggleBtn" onclick="toggleGpsMode()"
-                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-[#334155] text-[11px] font-bold text-slate-300 active:scale-95 transition">
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg theme-sub border text-[11px] font-bold theme-muted-text active:scale-95 transition">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-5.636-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-12.728l1.414 1.414m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
                     </svg>
@@ -123,25 +196,25 @@
             <form onsubmit="handleShopSearchSubmit(event)" class="space-y-1.5">
                 <div class="grid grid-cols-5 gap-1.5">
                     <input id="shopHouseInput" type="text" placeholder="House No. / Shop Name"
-                        class="col-span-2 bg-[#0f172a] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2.5 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
+                        class="col-span-2 theme-sub border rounded-xl px-2.5 py-2 text-xs font-semibold placeholder-slate-500 focus:outline-none">
                     <input id="shopStreetInput" type="text" placeholder="Street or Shop Postcode"
-                        class="col-span-3 bg-[#0f172a] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2.5 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
+                        class="col-span-3 theme-sub border rounded-xl px-2.5 py-2 text-xs font-semibold placeholder-slate-500 focus:outline-none">
                 </div>
                 <div class="flex items-center justify-between gap-2">
                     <!-- Locked Shop Badge -->
-                    <div id="lockedShopBadge" class="flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-950/70 border border-blue-500/30 text-[11px] text-sky-200">
-                        <span class="w-2 h-2 rounded-full bg-[#38bdf8] shrink-0"></span>
-                        <span id="lockedShopText" class="truncate font-semibold">No shop locked yet</span>
+                    <div id="lockedShopBadge" class="flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl theme-badge border text-[11px]">
+                        <span class="w-2 h-2 rounded-full bg-current shrink-0"></span>
+                        <span id="lockedShopText" class="truncate font-semibold">Enter shop details & tap Search</span>
                     </div>
                     <button id="shopSearchBtn" type="submit"
-                        class="shrink-0 px-4 py-1.5 rounded-xl bg-[#2563eb] hover:bg-blue-500 text-xs font-extrabold text-white shadow-sm active:scale-95 transition">
+                        class="shrink-0 px-4 py-1.5 rounded-xl theme-primary-btn text-xs font-extrabold shadow-sm active:scale-95 transition">
                         Search
                     </button>
                 </div>
             </form>
 
             <!-- Interactive Nominatim Search Results Dropdown -->
-            <div id="shopSearchResults" class="hidden bg-[#0f172a] border border-blue-500/50 rounded-xl overflow-hidden shadow-2xl divide-y divide-[#1e293b]"></div>
+            <div id="shopSearchResults" class="hidden theme-sub border rounded-xl overflow-hidden shadow-2xl divide-y divide-slate-800"></div>
         </div>
 
         <!-- Inline Status / Alert Banner -->
@@ -157,47 +230,52 @@
     <main class="flex-1 flex flex-col items-center justify-center my-2.5 space-y-3 w-full">
 
         <!-- High-Contrast Price & Mileage Output Card -->
-        <div id="resultCard" class="w-full bg-[#1e293b] border-2 border-[#334155] rounded-3xl p-4 shadow-xl transition-all duration-200">
-            <div class="flex items-center justify-between border-b border-[#334155] pb-2.5 mb-2.5">
+        <div id="resultCard" class="w-full theme-card border-2 rounded-3xl p-4 shadow-xl transition-all duration-200">
+            <div class="flex items-center justify-between border-b pb-2.5 mb-2.5" style="border-color: var(--border-color);">
                 <div class="min-w-0 pr-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Customer Destination</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text block">Customer Destination</span>
                     <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
-                        <span id="displayHouseBadge" class="hidden text-xs font-black uppercase px-2 py-0.5 rounded-lg bg-blue-600/30 border border-blue-400/40 text-[#38bdf8]">No. --</span>
-                        <span id="displayPostcode" class="text-2xl font-black tracking-wide text-white">--- ---</span>
-                        <span id="routeBadge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-950 text-sky-300 border border-blue-500/30">Driving</span>
+                        <span id="displayHouseBadge" class="hidden text-xs font-black uppercase px-2 py-0.5 rounded-lg theme-badge border">No. --</span>
+                        <span id="displayPostcode" class="text-2xl font-black tracking-wide">--- ---</span>
+                        <span id="routeBadge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full theme-badge border">Driving</span>
                     </div>
                 </div>
                 <div class="text-right shrink-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Distance</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text block">Distance</span>
                     <div class="mt-0.5 flex items-baseline justify-end gap-1">
-                        <span id="displayMiles" class="text-3xl font-black text-[#38bdf8]">--</span>
-                        <span class="text-sm font-bold text-slate-400">mi</span>
+                        <span id="displayMiles" class="text-3xl font-black">--</span>
+                        <span class="text-sm font-bold theme-muted-text">mi</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Massive Price Display for Receipt Writing -->
-            <div class="flex items-center justify-between bg-[#0f172a] rounded-2xl px-4 py-2.5 border border-[#334155]">
-                <div class="min-w-0 pr-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Receipt Price</span>
-                    <span id="displayTierLabel" class="text-[11px] text-slate-400 block truncate">Ready for postcode</span>
+            <!-- Massive High-Visibility Price Display for Receipt Writing -->
+            <div class="flex items-center justify-between theme-sub rounded-2xl px-4 py-2.5 border gap-2">
+                <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-bold uppercase tracking-wider theme-muted-text">Receipt Price</span>
+                        <span id="bumpBadge" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300">
+                            Next-Tier Bump (No House #)
+                        </span>
+                    </div>
+                    <span id="displayTierLabel" class="text-xs font-semibold theme-muted-text block truncate">Ready for postcode</span>
                 </div>
-                <div id="displayPrice" class="text-5xl font-black tracking-tight text-[#38bdf8] shrink-0">
+                <div id="displayPrice" class="text-5xl font-black tracking-tight theme-accent-text shrink-0">
                     £--
                 </div>
             </div>
         </div>
 
         <!-- Voice Control & Hands-Free Code Word Card -->
-        <div class="w-full bg-[#1e293b]/80 border border-[#334155] rounded-3xl p-3 flex flex-col items-center space-y-2.5 shadow-lg">
+        <div class="w-full theme-card border rounded-3xl p-3 flex flex-col items-center space-y-2.5 shadow-lg">
             
             <!-- Prominent Hands-Free Mode Toggle Bar -->
-            <div class="w-full flex items-center justify-between bg-[#0f172a] border border-[#334155] rounded-2xl px-3 py-2">
+            <div class="w-full flex items-center justify-between theme-sub border rounded-2xl px-3 py-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span id="wakeLockDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0" title="Screen Wake Lock Status"></span>
                     <div class="min-w-0">
-                        <span class="text-xs font-extrabold text-white block leading-tight">Hands-Free Mode</span>
-                        <span class="text-[10px] text-sky-400 font-semibold block truncate">Code words: "Search" or "Look"</span>
+                        <span class="text-xs font-extrabold block leading-tight">Hands-Free Mode</span>
+                        <span class="text-[10px] theme-accent-text font-semibold block truncate">Code words: "Search" or "Look"</span>
                     </div>
                 </div>
                 <button id="handsFreeToggleBtn" type="button" role="switch" aria-checked="false" onclick="toggleHandsFreeMode()"
@@ -208,10 +286,11 @@
 
             <!-- Giant One-Tap Microphone Button -->
             <div class="relative flex flex-col items-center justify-center py-1">
-                <div id="micPulseRing" class="hidden absolute w-32 h-32 rounded-full bg-[#38bdf8]/35 animate-pulse-ring pointer-events-none"></div>
+                <div id="micPulseRing" class="hidden absolute w-32 h-32 rounded-full animate-pulse-ring pointer-events-none" style="background-color: var(--accent-glow);"></div>
 
                 <button id="micButton" type="button" onclick="handleMicButtonTap()"
-                    class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-[#2563eb] to-blue-700 hover:from-blue-500 hover:to-blue-600 active:scale-95 shadow-[0_0_35px_rgba(37,99,235,0.45)] border-4 border-sky-300/30 flex flex-col items-center justify-center text-white transition-all duration-150">
+                    class="relative z-10 w-32 h-32 rounded-full theme-primary-btn active:scale-95 border-4 border-white/25 flex flex-col items-center justify-center transition-all duration-150"
+                    style="box-shadow: 0 0 35px var(--accent-glow);">
                     <svg id="micIcon" class="w-12 h-12 mb-1" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
                     </svg>
@@ -221,19 +300,19 @@
 
             <!-- Live Recognition Status & NATO Decoded Badge -->
             <div class="w-full text-center space-y-1">
-                <p id="micSubStatus" class="text-xs font-bold text-slate-300 min-h-[18px]">
+                <p id="micSubStatus" class="text-xs font-bold theme-muted-text min-h-[18px]">
                     Tap mic & say postcode (NATO supported)
                 </p>
-                <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f172a] border border-blue-500/30 text-[11px] text-sky-300 max-w-full truncate"></div>
+                <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg theme-sub border text-[11px] theme-accent-text max-w-full truncate"></div>
             </div>
         </div>
 
         <!-- Backup Manual Text Input -->
         <form onsubmit="handleManualSubmit(event)" class="w-full flex items-center gap-2">
             <input id="manualPostcodeInput" type="text" placeholder="Type e.g. 20 ST3 8XD or ST3 8XD" maxlength="32"
-                class="flex-1 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-2xl px-3.5 py-2.5 text-sm font-bold uppercase text-white placeholder-slate-500 focus:outline-none">
+                class="flex-1 theme-card border rounded-2xl px-3.5 py-2.5 text-sm font-bold uppercase placeholder-slate-500 focus:outline-none">
             <button type="submit"
-                class="px-4 py-2.5 rounded-2xl bg-[#2563eb] hover:bg-blue-500 text-sm font-extrabold text-white active:scale-95 transition">
+                class="px-4 py-2.5 rounded-2xl theme-primary-btn text-sm font-extrabold active:scale-95 transition">
                 Calculate
             </button>
         </form>
@@ -242,57 +321,90 @@
     <!-- ===================================================================== -->
     <!-- 3. RECENT RECEIPTS HISTORY                                            -->
     <!-- ===================================================================== -->
-    <footer class="w-full bg-[#1e293b]/80 border border-[#334155] rounded-2xl p-2.5">
+    <footer class="w-full theme-card border rounded-2xl p-2.5">
         <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Recent Receipts</span>
-            <button onclick="clearHistory()" class="text-[11px] font-semibold text-slate-400 hover:text-white">Clear</button>
+            <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text">Recent Receipts</span>
+            <button onclick="clearHistory()" class="text-[11px] font-semibold theme-muted-text hover:opacity-80">Clear</button>
         </div>
         <div id="historyList" class="max-h-24 overflow-y-auto space-y-1.5 pr-1">
-            <p class="text-xs text-slate-500 text-center py-1.5">No postcodes checked yet</p>
+            <p class="text-xs theme-muted-text text-center py-1.5">No postcodes checked yet</p>
         </div>
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- 4. CUSTOMIZABLE PRICING TIERS SETTINGS MODAL                          -->
+    <!-- 4. CUSTOMIZABLE PRICING TIERS & THEME SETTINGS MODAL                  -->
     <!-- ===================================================================== -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-        <div class="bg-[#1e293b] border border-[#334155] rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-[#334155] pb-3 shrink-0">
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b pb-3 shrink-0" style="border-color: var(--border-color);">
                 <div>
-                    <h2 class="text-lg font-extrabold text-white">Delivery Pricing Tiers</h2>
-                    <p class="text-[11px] text-slate-400">Customize mileage limits & receipt prices</p>
+                    <h2 class="text-lg font-extrabold">Pricing & Display Settings</h2>
+                    <p class="text-[11px] theme-muted-text">Customize mileage tiers, buffer & screen theme</p>
                 </div>
-                <button onclick="closeSettings()" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+                <button onclick="closeSettings()" class="p-2 rounded-xl theme-sub theme-muted-text font-bold">✕</button>
             </div>
 
-            <div class="overflow-y-auto space-y-2.5 pr-1 flex-1">
+            <div class="overflow-y-auto space-y-3 pr-1 flex-1">
+                <!-- Screen Color Theme Switcher -->
+                <div class="theme-sub p-3 rounded-2xl border space-y-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider theme-accent-text block">Screen Visibility Theme</span>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="selectDraftTheme('highvis')" id="themeOpt-highvis"
+                            class="py-2 px-2 rounded-xl border text-[11px] font-extrabold text-center transition bg-[#090d16] text-[#facc15] border-[#facc15]">
+                            High-Vis Yellow
+                        </button>
+                        <button type="button" onclick="selectDraftTheme('blue')" id="themeOpt-blue"
+                            class="py-2 px-2 rounded-xl border text-[11px] font-extrabold text-center transition bg-[#0f172a] text-[#38bdf8] border-slate-700">
+                            Electric Blue
+                        </button>
+                        <button type="button" onclick="selectDraftTheme('light')" id="themeOpt-light"
+                            class="py-2 px-2 rounded-xl border text-[11px] font-extrabold text-center transition bg-white text-slate-900 border-slate-300">
+                            Daylight White
+                        </button>
+                    </div>
+                </div>
+
+                <!-- No-House-Number Borderline Bump Buffer -->
+                <div class="flex items-center justify-between theme-sub p-3 rounded-2xl border">
+                    <div class="pr-2">
+                        <span class="font-bold text-sm block">No-House-Number Buffer</span>
+                        <span class="text-[11px] theme-muted-text">Subtracts buffer from tier limits when no house # is given (e.g. 2.9–3.0 mi → next tier)</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <input id="noHouseBufferInput" type="number" step="0.05" min="0" max="0.5"
+                            class="w-16 theme-card border rounded-xl px-2 py-1.5 text-center font-bold focus:outline-none">
+                        <span class="text-xs font-bold theme-muted-text">mi</span>
+                    </div>
+                </div>
+
+                <!-- Mileage Tiers -->
                 <div id="tiersContainer" class="space-y-2 text-sm"></div>
 
                 <button type="button" onclick="addTierRow()"
-                    class="w-full py-2.5 rounded-2xl border border-dashed border-[#38bdf8]/50 text-xs font-bold text-[#38bdf8] hover:bg-blue-950/40 transition">
+                    class="w-full py-2.5 rounded-2xl border border-dashed text-xs font-bold theme-accent-text transition" style="border-color: var(--accent-main);">
                     + Add Tier
                 </button>
 
                 <!-- Over-Limit Extra Mile Rate -->
-                <div class="flex items-center justify-between bg-[#0f172a] p-3 rounded-2xl border border-[#334155] mt-2">
+                <div class="flex items-center justify-between theme-sub p-3 rounded-2xl border mt-2">
                     <div>
-                        <span class="font-semibold text-slate-200 text-sm block">Over Max Tier</span>
-                        <span class="text-[11px] text-slate-400">Added per extra mile above highest tier</span>
+                        <span class="font-semibold text-sm block">Over Max Tier</span>
+                        <span class="text-[11px] theme-muted-text">Added per extra mile above highest tier</span>
                     </div>
                     <div class="flex items-center gap-1">
-                        <span class="text-[#38bdf8] font-bold">+£</span>
+                        <span class="theme-accent-text font-bold">+£</span>
                         <input id="extraMileInput" type="number" step="0.10" min="0"
-                            class="w-20 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2.5 py-1.5 text-right font-bold text-white focus:outline-none">
+                            class="w-20 theme-card border rounded-xl px-2.5 py-1.5 text-right font-bold focus:outline-none">
                     </div>
                 </div>
             </div>
 
-            <div class="flex gap-2 pt-2 border-t border-[#334155] shrink-0">
-                <button type="button" onclick="resetDefaultTiers()" class="px-4 py-3 rounded-2xl bg-slate-800 text-xs font-bold text-slate-300 hover:text-white">
+            <div class="flex gap-2 pt-2 border-t shrink-0" style="border-color: var(--border-color);">
+                <button type="button" onclick="resetDefaultTiers()" class="px-4 py-3 rounded-2xl theme-sub text-xs font-bold theme-muted-text">
                     Reset Default
                 </button>
-                <button type="button" onclick="saveSettings()" class="flex-1 py-3 rounded-2xl bg-[#2563eb] hover:bg-blue-500 text-white font-extrabold text-sm active:scale-95 transition">
-                    Save Pricing
+                <button type="button" onclick="saveSettings()" class="flex-1 py-3 rounded-2xl theme-primary-btn font-extrabold text-sm active:scale-95 transition">
+                    Save Settings
                 </button>
             </div>
         </div>
@@ -309,6 +421,7 @@
             { maxMiles: 5.0, price: 4.00 }
         ];
         const DEFAULT_EXTRA_PER_MILE = 1.00;
+        const DEFAULT_NO_HOUSE_BUFFER = 0.1;
 
         function loadStoredTiers() {
             try {
@@ -318,7 +431,15 @@
             return DEFAULT_TIERS.map(t => ({ ...t }));
         }
 
+        function loadNoHouseBuffer() {
+            const raw = localStorage.getItem('mp_no_house_buffer');
+            if (raw === null) return DEFAULT_NO_HOUSE_BUFFER;
+            const parsed = parseFloat(raw);
+            return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_NO_HOUSE_BUFFER;
+        }
+
         let state = {
+            theme: localStorage.getItem('mp_theme') || 'highvis',
             shopHouse: localStorage.getItem('mp_shop_house') || '',
             shopStreet: localStorage.getItem('mp_shop_street') || '',
             shopLockedLabel: localStorage.getItem('mp_shop_locked_label') || '',
@@ -328,6 +449,7 @@
             speakEnabled: localStorage.getItem('mp_speak_enabled') !== 'false',
             tiers: loadStoredTiers(),
             extraPerMile: parseFloat(localStorage.getItem('mp_extra_per_mile')) || DEFAULT_EXTRA_PER_MILE,
+            noHouseBuffer: loadNoHouseBuffer(),
             history: JSON.parse(localStorage.getItem('mp_history') || '[]'),
             isListening: false,
             shouldKeepListening: false,
@@ -341,9 +463,18 @@
         let lastSearchCandidates = [];
 
         // =====================================================================
-        // 2. INITIALIZATION & SCREEN WAKE LOCK
+        // 2. INITIALIZATION, THEME & SCREEN WAKE LOCK
         // =====================================================================
+        function applyTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', themeName === 'light' ? '#f1f5f9' : (themeName === 'blue' ? '#0f172a' : '#090d16'));
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(state.theme);
             document.getElementById('shopHouseInput').value = state.shopHouse;
             document.getElementById('shopStreetInput').value = state.shopStreet;
             updateLockedShopBadge();
@@ -379,7 +510,7 @@
                         dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
                     });
                 }
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8] shrink-0';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0';
             } catch (e) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
             }
@@ -405,11 +536,11 @@
             banner.className = 'rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between border';
             
             if (type === 'error') {
-                banner.classList.add('bg-red-950/80', 'border-red-500/50', 'text-red-200');
+                banner.classList.add('bg-red-950/90', 'border-red-500/60', 'text-red-200');
             } else if (type === 'warn') {
-                banner.classList.add('bg-amber-950/80', 'border-amber-500/50', 'text-amber-200');
+                banner.classList.add('bg-amber-950/90', 'border-amber-500/60', 'text-amber-200');
             } else {
-                banner.classList.add('bg-blue-950/85', 'border-[#38bdf8]/50', 'text-sky-200');
+                banner.classList.add('bg-emerald-950/90', 'border-emerald-500/60', 'text-emerald-200');
             }
             text.textContent = msg;
         }
@@ -423,16 +554,12 @@
         // =====================================================================
         function updateLockedShopBadge() {
             const textEl = document.getElementById('lockedShopText');
-            const badgeEl = document.getElementById('lockedShopBadge');
             if (state.useGps) {
                 textEl.textContent = 'Using Live Phone GPS';
-                badgeEl.className = 'flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-900/60 border border-[#38bdf8]/50 text-[11px] text-sky-200';
             } else if (state.shopLockedLabel && state.shopCoords) {
                 textEl.textContent = `Locked: ${state.shopLockedLabel}`;
-                badgeEl.className = 'flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-950/80 border border-blue-500/40 text-[11px] text-sky-200';
             } else {
                 textEl.textContent = 'Enter shop details & tap Search';
-                badgeEl.className = 'flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0f172a] border border-[#334155] text-[11px] text-slate-400';
             }
         }
 
@@ -456,7 +583,6 @@
                 const combinedQuery = [house, street].filter(Boolean).join(', ');
                 const candidates = await searchNominatimUK(combinedQuery, 5);
 
-                // If exact combined query yields nothing, retry with just street/postcode
                 let finalCandidates = candidates;
                 if (finalCandidates.length === 0 && street) {
                     finalCandidates = await searchNominatimUK(street, 5);
@@ -494,17 +620,17 @@
                 const secondary = parts.slice(2, 5).join(', ');
                 return `
                     <button type="button" onclick="selectShopCandidate(${idx})"
-                        class="w-full text-left px-3 py-2.5 hover:bg-blue-950/70 active:bg-blue-900/70 transition flex items-start justify-between gap-2">
+                        class="w-full text-left px-3 py-2.5 hover:opacity-90 transition flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-xs font-bold text-white truncate">${customHousePrefix ? customHousePrefix + ' · ' : ''}${primary}</p>
-                            <p class="text-[10px] text-slate-400 truncate">${secondary}</p>
+                            <p class="text-xs font-bold truncate">${customHousePrefix ? customHousePrefix + ' · ' : ''}${primary}</p>
+                            <p class="text-[10px] theme-muted-text truncate">${secondary}</p>
                         </div>
-                        <span class="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#2563eb] text-white mt-0.5">Select</span>
+                        <span class="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md theme-primary-btn mt-0.5">Select</span>
                     </button>
                 `;
             }).join('') + `
                 <button type="button" onclick="document.getElementById('shopSearchResults').classList.add('hidden')"
-                    class="w-full py-1.5 text-center text-[11px] font-bold text-slate-400 hover:text-white bg-slate-900/90">
+                    class="w-full py-1.5 text-center text-[11px] font-bold theme-muted-text">
                     Close Search Results
                 </button>
             `;
@@ -565,7 +691,7 @@
             const searchBtn = document.getElementById('shopSearchBtn');
 
             if (state.useGps) {
-                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2563eb] border border-sky-400/50 text-[11px] font-bold text-white active:scale-95 transition';
+                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg theme-primary-btn text-[11px] font-bold active:scale-95 transition';
                 label.textContent = 'GPS Active';
                 houseInput.disabled = true;
                 streetInput.disabled = true;
@@ -574,7 +700,7 @@
                 streetInput.classList.add('opacity-40');
                 searchBtn.classList.add('opacity-40');
             } else {
-                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-[#334155] text-[11px] font-bold text-slate-300 active:scale-95 transition';
+                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg theme-sub border text-[11px] font-bold theme-muted-text active:scale-95 transition';
                 label.textContent = 'Use GPS';
                 houseInput.disabled = false;
                 streetInput.disabled = false;
@@ -647,13 +773,12 @@
             btn.setAttribute('aria-checked', state.handsFreeMode ? 'true' : 'false');
 
             if (state.handsFreeMode) {
-                btn.classList.remove('bg-slate-700');
-                btn.classList.add('bg-[#2563eb]');
+                btn.style.backgroundColor = 'var(--accent-btn)';
                 knob.classList.remove('translate-x-0');
                 knob.classList.add('translate-x-5');
             } else {
+                btn.style.backgroundColor = '';
                 btn.classList.add('bg-slate-700');
-                btn.classList.remove('bg-[#2563eb]');
                 knob.classList.add('translate-x-0');
                 knob.classList.remove('translate-x-5');
             }
@@ -670,7 +795,7 @@
             recognition.lang = 'en-GB';
             recognition.interimResults = true;
             recognition.maxAlternatives = 1;
-            recognition.continuous = false; // Single-utterance cycles with auto-restart are most reliable on Android Chrome
+            recognition.continuous = false;
 
             recognition.onstart = () => {
                 state.isListening = true;
@@ -689,7 +814,6 @@
                 if (!cleanTranscript) return;
 
                 if (state.handsFreeMode) {
-                    // Check for trigger word "search" or "look" (case-insensitive word boundary)
                     const triggerMatch = cleanTranscript.match(/\b(search|look)\b\s*(.*)$/i);
                     if (!triggerMatch) {
                         document.getElementById('micSubStatus').textContent = `Ignored noise: "${cleanTranscript}"`;
@@ -704,7 +828,6 @@
                         processDestinationQuery(payloadAfterTrigger, cleanTranscript);
                     }
                 } else {
-                    // Manual Tap-to-Speak mode: process directly (also strip optional "search"/"look" if spoken)
                     const optionalStrip = cleanTranscript.replace(/^.*?\b(search|look)\b\s*/i, '').trim() || cleanTranscript;
                     const previewDecoded = decodeNatoAndNumbers(optionalStrip);
                     document.getElementById('micSubStatus').textContent = `Heard: "${previewDecoded}"`;
@@ -739,7 +862,6 @@
             recognition.onend = () => {
                 state.isListening = false;
                 if (state.handsFreeMode && state.shouldKeepListening && !state.isSpeaking && !state.isProcessing) {
-                    // Seamlessly resume listening for next "Search" or "Look" command
                     clearTimeout(restartTimer);
                     restartTimer = setTimeout(() => {
                         if (state.handsFreeMode && state.shouldKeepListening && !state.isSpeaking && !state.isProcessing && !state.isListening) {
@@ -785,7 +907,6 @@
             }
 
             if (state.handsFreeMode) {
-                // Toggle active continuous shift listening on/off
                 if (state.shouldKeepListening || state.isListening) {
                     state.shouldKeepListening = false;
                     clearTimeout(restartTimer);
@@ -797,7 +918,6 @@
                     startListeningSession();
                 }
             } else {
-                // Single tap-to-speak utterance
                 if (state.isListening) {
                     try { recognition.abort(); } catch (e) {}
                     setTimeout(startListeningSession, 150);
@@ -808,13 +928,11 @@
         }
 
         function setMicUIState(mode) {
-            const btn = document.getElementById('micButton');
             const btnText = document.getElementById('micButtonText');
             const pulseRing = document.getElementById('micPulseRing');
             const subStatus = document.getElementById('micSubStatus');
 
             if (mode === 'listening') {
-                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-[#38bdf8] to-[#2563eb] active:scale-95 shadow-[0_0_42px_rgba(56,189,248,0.65)] border-4 border-white/60 flex flex-col items-center justify-center text-white transition-all duration-150';
                 pulseRing.classList.remove('hidden');
                 if (state.handsFreeMode) {
                     btnText.textContent = 'Hands-Free Active';
@@ -824,15 +942,12 @@
                     subStatus.textContent = 'Say postcode now (e.g. "20 ST3 8XD")';
                 }
             } else if (mode === 'processing') {
-                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-blue-600 to-indigo-700 border-4 border-sky-300/40 flex flex-col items-center justify-center text-white transition-all duration-150';
                 btnText.textContent = 'Checking...';
                 pulseRing.classList.add('hidden');
             } else if (mode === 'speaking') {
-                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 border-4 border-sky-200/50 flex flex-col items-center justify-center text-white transition-all duration-150';
                 btnText.textContent = 'Speaking...';
                 pulseRing.classList.add('hidden');
             } else {
-                btn.className = 'relative z-10 w-32 h-32 rounded-full bg-gradient-to-b from-[#2563eb] to-blue-700 hover:from-blue-500 hover:to-blue-600 active:scale-95 shadow-[0_0_35px_rgba(37,99,235,0.45)] border-4 border-sky-300/30 flex flex-col items-center justify-center text-white transition-all duration-150';
                 pulseRing.classList.add('hidden');
                 if (state.handsFreeMode) {
                     btnText.textContent = 'Start Shift Mic';
@@ -901,7 +1016,6 @@
         function decodeNatoAndNumbers(rawText) {
             if (!rawText) return '';
 
-            // Preserve X-RAY before stripping punctuation
             let cleaned = rawText
                 .toUpperCase()
                 .replace(/\bX[\s-]+RAY\b/g, 'X-RAY')
@@ -916,19 +1030,16 @@
             while (i < words.length) {
                 const w = words[i];
 
-                // 1. Check NATO phonetic word
                 if (NATO_MAP[w]) {
                     resultTokens.push(NATO_MAP[w]);
                     i++;
                     continue;
                 }
 
-                // 2. Check compound spoken numbers (e.g., "one hundred twelve", "twenty four")
                 if (ONES_WORDS[w] !== undefined || TENS_WORDS[w] !== undefined) {
                     let currentNum = 0;
                     let consumed = false;
 
-                    // Handle "[1-9] hundred [and] [tens/ones]"
                     if (ONES_WORDS[w] !== undefined && ONES_WORDS[w] >= 1 && ONES_WORDS[w] <= 9 && words[i + 1] === 'HUNDRED') {
                         currentNum = ONES_WORDS[w] * 100;
                         i += 2;
@@ -947,9 +1058,7 @@
                         }
                         resultTokens.push(String(currentNum));
                         consumed = true;
-                    }
-                    // Handle "twenty [four]"
-                    else if (TENS_WORDS[w] !== undefined) {
+                    } else if (TENS_WORDS[w] !== undefined) {
                         currentNum = TENS_WORDS[w];
                         i++;
                         if (i < words.length && ONES_WORDS[words[i]] !== undefined && ONES_WORDS[words[i]] >= 1 && ONES_WORDS[words[i]] <= 9) {
@@ -958,9 +1067,7 @@
                         }
                         resultTokens.push(String(currentNum));
                         consumed = true;
-                    }
-                    // Single digit or teen word (e.g. "three", "eight", "twelve")
-                    else if (ONES_WORDS[w] !== undefined) {
+                    } else if (ONES_WORDS[w] !== undefined) {
                         resultTokens.push(String(ONES_WORDS[w]));
                         i++;
                         consumed = true;
@@ -969,7 +1076,6 @@
                     if (consumed) continue;
                 }
 
-                // 3. Keep standard alphanumeric token
                 resultTokens.push(w);
                 i++;
             }
@@ -982,7 +1088,6 @@
 
             const decoded = decodeNatoAndNumbers(rawInput);
 
-            // Standard UK Postcode pattern at the end of the decoded phrase
             const ukPostcodeRegex = /([A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2})\s*$/i;
             const match = decoded.match(ukPostcodeRegex);
 
@@ -991,7 +1096,6 @@
                 const formattedPc = rawPc.slice(0, -3) + ' ' + rawPc.slice(-3);
 
                 let prefix = decoded.slice(0, match.index).trim();
-                // Clean common filler words before house/flat number while preserving "FLAT 2" or "20A"
                 prefix = prefix
                     .replace(/^(NUMBER|NO\.?|HOUSE|DOOR|TO|FOR)\s+/i, '')
                     .replace(/[^A-Z0-9\s\-\/]/gi, '')
@@ -1004,7 +1108,6 @@
                 };
             }
 
-            // Compact fallback without spaces (e.g. "20ST38XD" or "ST38XD")
             const compact = decoded.replace(/[^A-Z0-9]/gi, '').toUpperCase();
             const compactFullMatch = compact.match(/^(\d+[A-Z]?)([A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/);
             if (compactFullMatch) {
@@ -1030,10 +1133,9 @@
         }
 
         // =====================================================================
-        // 7. GEOCODING, OSRM DRIVING DISTANCE & PRICING CALCULATION
+        // 7. GEOCODING, OSRM DRIVING DISTANCE & SHIFTED-THRESHOLD PRICING
         // =====================================================================
         async function geocodeDestination(houseNumber, formattedPostcode) {
-            // 1. If a house number was provided, try HouseNo + Postcode via Nominatim first
             if (houseNumber) {
                 try {
                     const houseResults = await searchNominatimUK(`${houseNumber} ${formattedPostcode}`, 1);
@@ -1048,7 +1150,6 @@
                 } catch (e) {}
             }
 
-            // 2. Fallback / Primary Postcode Lookup via Nominatim UK
             const pcResults = await searchNominatimUK(formattedPostcode, 1);
             if (pcResults.length > 0) {
                 return {
@@ -1059,7 +1160,6 @@
                 };
             }
 
-            // 3. Secondary authoritative UK postcode lookup (postcodes.io)
             const stripped = formattedPostcode.replace(/\s+/g, '');
             const pcRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(stripped)}`);
             if (pcRes.ok) {
@@ -1096,7 +1196,6 @@
                 }
                 throw new Error('No driving route returned');
             } catch (e) {
-                // Graceful fallback warning + road-adjusted distance estimate
                 showBanner('Routing server slow — showing estimated road distance.', 'warn');
                 const R = 3958.8;
                 const dLat = (dest.lat - origin.lat) * Math.PI / 180;
@@ -1110,33 +1209,83 @@
             }
         }
 
-        function calculateDeliveryPrice(miles) {
+        function formatPound(val) {
+            return Number.isInteger(val) ? `£${val}` : `£${val.toFixed(2)}`;
+        }
+
+        function calculateDeliveryPrice(miles, hasHouseNumber) {
             const sortedTiers = [...state.tiers].sort((a, b) => a.maxMiles - b.maxMiles);
+            const buffer = (!hasHouseNumber && state.noHouseBuffer > 0) ? state.noHouseBuffer : 0;
+
+            // Cleanly normalize 1-decimal miles to avoid floating-point rounding edge cases (e.g., 2.9 vs 2.9000000001)
+            const cleanMiles = Math.round(miles * 100) / 100;
+
             let price = 0;
             let tierDesc = '';
             let matched = false;
-            let prevMax = 0;
+            let wasBumped = false;
+            let prevEffectiveMax = 0;
+            let prevRawMax = 0;
 
-            for (const tier of sortedTiers) {
-                if (miles <= tier.maxMiles) {
+            for (let idx = 0; idx < sortedTiers.length; idx++) {
+                const tier = sortedTiers[idx];
+                const rawMax = Math.round(Number(tier.maxMiles) * 100) / 100;
+                // When no house number is given, subtract the buffer (e.g., 0.1 mi) from each tier's max limit
+                // so 1.9–2.0 enters Tier 2, 2.9–3.0 enters Tier 3, 3.9–4.0 enters Tier 4, etc.
+                const effectiveMax = buffer > 0
+                    ? Math.max(0.1, Math.round((rawMax - buffer) * 100) / 100)
+                    : rawMax;
+
+                // Strictly `< effectiveMax` when buffer > 0 so exact 1.9, 2.9, 3.9, 4.9 (and 2.0, 3.0, 4.0, 5.0) enter the NEXT tier up
+                const fallsInThisTier = buffer > 0
+                    ? (cleanMiles < effectiveMax)
+                    : (cleanMiles <= rawMax);
+
+                if (fallsInThisTier) {
                     price = Number(tier.price);
-                    const startRange = prevMax === 0 ? '0' : (prevMax + 0.01).toFixed(2);
-                    tierDesc = `Tier: ${startRange}–${tier.maxMiles.toFixed(1)} mi`;
                     matched = true;
+
+                    // Determine if this distance would have fallen into the previous tier without the buffer
+                    if (buffer > 0 && idx > 0 && cleanMiles <= prevRawMax) {
+                        wasBumped = true;
+                        const rangeStart = prevEffectiveMax.toFixed(1);
+                        const rangeEnd = effectiveMax.toFixed(1);
+                        tierDesc = `Tier: ${rangeStart} – ${rangeEnd} mi (Bumped +1 Tier)`;
+                    } else if (buffer > 0) {
+                        const rangeStart = prevEffectiveMax === 0 ? '0' : prevEffectiveMax.toFixed(1);
+                        const rangeEnd = effectiveMax.toFixed(1);
+                        tierDesc = `Tier: ${rangeStart} – ${rangeEnd} mi (No House #)`;
+                    } else {
+                        const rangeStart = prevRawMax === 0 ? '0' : (prevRawMax + 0.1).toFixed(1);
+                        tierDesc = `Tier: ${rangeStart} – ${rawMax.toFixed(1)} mi`;
+                    }
                     break;
                 }
-                prevMax = tier.maxMiles;
+
+                prevEffectiveMax = effectiveMax;
+                prevRawMax = rawMax;
             }
 
             if (!matched) {
                 const topTier = sortedTiers[sortedTiers.length - 1] || { maxMiles: 5.0, price: 4.00 };
-                const extraMiles = Math.ceil(miles - topTier.maxMiles);
+                const rawTopMax = Math.round(Number(topTier.maxMiles) * 100) / 100;
+                const effectiveTopMax = buffer > 0
+                    ? Math.max(0.1, Math.round((rawTopMax - buffer) * 100) / 100)
+                    : rawTopMax;
+
+                if (buffer > 0 && cleanMiles <= rawTopMax) {
+                    wasBumped = true;
+                }
+
+                const extraMiles = Math.max(1, Math.ceil(cleanMiles - effectiveTopMax));
                 price = Number(topTier.price) + (extraMiles * Number(state.extraPerMile));
-                tierDesc = `Over ${topTier.maxMiles.toFixed(1)} mi (+${extraMiles} extra mi)`;
+                tierDesc = wasBumped
+                    ? `Tier: ${effectiveTopMax.toFixed(1)}+ mi (Bumped Over Limit)`
+                    : `Over ${effectiveTopMax.toFixed(1)} mi (+${extraMiles} extra mi)`;
             }
 
-            const priceFormatted = Number.isInteger(price) ? `£${price}` : `£${price.toFixed(2)}`;
-            return { price, priceFormatted, tierDesc };
+            const priceFormatted = formatPound(price);
+            return { price, priceFormatted, tierDesc, wasBumped };
         }
 
         async function processDestinationQuery(rawPayload, originalSpokenText = '') {
@@ -1144,7 +1293,6 @@
             state.isProcessing = true;
             hideBanner();
 
-            // Pause speech recognition during network lookup & TTS readout
             if (state.isListening && recognition) {
                 try { recognition.abort(); } catch (e) {}
             }
@@ -1162,9 +1310,9 @@
             }
 
             const { houseNumber, postcode } = parsed;
+            const hasHouseNumber = Boolean(houseNumber && houseNumber.trim().length > 0);
 
-            // Show subtle Heard + Decoded badge
-            const decodedSummary = `${houseNumber ? 'No. ' + houseNumber + ' • ' : ''}${postcode}`;
+            const decodedSummary = `${hasHouseNumber ? 'No. ' + houseNumber + ' • ' : 'Postcode Only • '}${postcode}`;
             badgeEl.textContent = `Heard: "${originalSpokenText || rawPayload}" → ${decodedSummary}`;
             badgeEl.classList.remove('hidden');
 
@@ -1173,7 +1321,6 @@
             document.getElementById('micSubStatus').textContent = `Calculating ${decodedSummary}...`;
 
             try {
-                // 1. Resolve Shop / Origin Coordinates
                 let originCoords = null;
                 if (state.useGps) {
                     originCoords = await fetchCurrentGps(true);
@@ -1184,31 +1331,26 @@
                     originCoords = state.shopCoords;
                 }
 
-                // 2. Geocode Destination (House No + Postcode with Postcode fallback)
                 const destGeo = await geocodeDestination(houseNumber, postcode);
                 document.getElementById('displayPostcode').textContent = destGeo.postcode;
 
-                // 3. Calculate Real Road Driving Miles via OSRM
                 const routeResult = await getDrivingDistanceMiles(originCoords, destGeo);
 
-                // 4. Calculate Receipt Price from Tiers
-                const pricing = calculateDeliveryPrice(routeResult.miles);
+                const pricing = calculateDeliveryPrice(routeResult.miles, hasHouseNumber);
 
-                // 5. Update High-Contrast Result Card
                 updateResultDisplay(houseNumber, destGeo.postcode, routeResult.miles, routeResult.isEstimated, pricing);
 
-                // 6. Save to Recent Receipts History
                 addToHistory({
                     houseNumber,
                     postcode: destGeo.postcode,
                     miles: routeResult.miles,
                     price: pricing.priceFormatted,
+                    wasBumped: pricing.wasBumped,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 });
 
-                // 7. Speak Result into Earphones & Resume Listening
                 state.isProcessing = false;
-                speakResultAndResume(houseNumber, destGeo.postcode, routeResult.miles, pricing.price);
+                speakResultAndResume(houseNumber, destGeo.postcode, routeResult.miles, pricing);
 
             } catch (err) {
                 state.isProcessing = false;
@@ -1229,24 +1371,30 @@
 
         function updateResultDisplay(houseNumber, postcode, miles, isEstimated, pricing) {
             const card = document.getElementById('resultCard');
+            const bumpBadge = document.getElementById('bumpBadge');
+
             updateHouseBadge(houseNumber);
             document.getElementById('displayPostcode').textContent = postcode;
             document.getElementById('displayMiles').textContent = miles.toFixed(1);
             document.getElementById('displayPrice').textContent = pricing.priceFormatted;
             document.getElementById('displayTierLabel').textContent = pricing.tierDesc;
 
+            if (pricing.wasBumped) {
+                bumpBadge.classList.remove('hidden');
+            } else {
+                bumpBadge.classList.add('hidden');
+            }
+
             const badge = document.getElementById('routeBadge');
             badge.classList.remove('hidden');
             if (isEstimated) {
                 badge.textContent = 'Est. Road';
-                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-500/30';
             } else {
                 badge.textContent = 'Driving';
-                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-950 text-sky-300 border border-blue-500/30';
             }
 
-            card.classList.add('border-[#38bdf8]');
-            setTimeout(() => card.classList.remove('border-[#38bdf8]'), 1000);
+            card.style.borderColor = 'var(--accent-main)';
+            setTimeout(() => { card.style.borderColor = 'var(--border-color)'; }, 1100);
         }
 
         // =====================================================================
@@ -1265,21 +1413,22 @@
             const label = document.getElementById('voiceToggleLabel');
 
             if (state.speakEnabled) {
-                btn.classList.remove('text-slate-500');
-                btn.classList.add('text-[#38bdf8]');
+                btn.classList.remove('theme-muted-text');
+                btn.classList.add('theme-accent-text');
                 iconOn.classList.remove('hidden');
                 iconOff.classList.add('hidden');
                 label.textContent = 'Speak';
             } else {
-                btn.classList.add('text-slate-500');
-                btn.classList.remove('text-[#38bdf8]');
+                btn.classList.add('theme-muted-text');
+                btn.classList.remove('theme-accent-text');
                 iconOn.classList.add('hidden');
                 iconOff.classList.remove('hidden');
                 label.textContent = 'Muted';
             }
         }
 
-        function speakResultAndResume(houseNumber, postcode, miles, price) {
+        function speakResultAndResume(houseNumber, postcode, miles, pricing) {
+            const price = pricing.price;
             const pounds = Math.floor(price);
             const pence = Math.round((price - pounds) * 100);
             let priceSpeech = `${pounds} pound${pounds === 1 ? '' : 's'}`;
@@ -1287,11 +1436,11 @@
                 priceSpeech += ` ${pence}`;
             }
 
-            // Spell out postcode clearly so TTS reads letters cleanly in earphones
             const parts = postcode.split(' ');
             const spelledPostcode = parts.map(part => part.split('').join(' ')).join(', ');
             const prefix = houseNumber ? `Number ${houseNumber}, ${spelledPostcode}. ` : `${spelledPostcode}. `;
-            const speechSentence = `${prefix}${miles.toFixed(1)} miles. ${priceSpeech}.`;
+            const bumpNote = pricing.wasBumped ? ' Bumped up a tier, no house number.' : '';
+            const speechSentence = `${prefix}${miles.toFixed(1)} miles. ${priceSpeech}.${bumpNote}`;
 
             speakTextAndResume(speechSentence);
         }
@@ -1321,7 +1470,6 @@
             utterance.onend = onDone;
             utterance.onerror = onDone;
 
-            // Safety timeout in case Android TTS hangs without firing onend
             setTimeout(onDone, 6500);
             window.speechSynthesis.speak(utterance);
         }
@@ -1343,7 +1491,7 @@
         }
 
         // =====================================================================
-        // 9. RECENT HISTORY & PRICING SETTINGS MODAL
+        // 9. RECENT HISTORY & PRICING / THEME SETTINGS MODAL
         // =====================================================================
         function addToHistory(entry) {
             state.history.unshift(entry);
@@ -1355,7 +1503,7 @@
         function renderHistory() {
             const container = document.getElementById('historyList');
             if (state.history.length === 0) {
-                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-1.5">No postcodes checked yet</p>';
+                container.innerHTML = '<p class="text-xs theme-muted-text text-center py-1.5">No postcodes checked yet</p>';
                 return;
             }
 
@@ -1363,15 +1511,16 @@
                 const fullQuery = `${item.houseNumber ? item.houseNumber + ' ' : ''}${item.postcode}`;
                 return `
                 <div onclick="processDestinationQuery('${fullQuery}', '${fullQuery}')"
-                    class="flex items-center justify-between bg-[#0f172a] hover:bg-slate-900 border border-[#334155] rounded-xl px-3 py-2 cursor-pointer active:scale-[0.99] transition">
+                    class="flex items-center justify-between theme-sub border rounded-xl px-3 py-2 cursor-pointer active:scale-[0.99] transition">
                     <div class="flex items-center gap-2 min-w-0">
-                        ${item.houseNumber ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-blue-900/70 text-[#38bdf8] shrink-0">No.${item.houseNumber}</span>` : ''}
-                        <span class="text-xs font-black text-white tracking-wide truncate">${item.postcode}</span>
-                        <span class="text-[11px] font-semibold text-blue-400 shrink-0">${item.miles.toFixed(1)} mi</span>
+                        ${item.houseNumber ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded theme-badge border shrink-0">No.${item.houseNumber}</span>` : ''}
+                        <span class="text-xs font-black tracking-wide truncate">${item.postcode}</span>
+                        <span class="text-[11px] font-semibold theme-muted-text shrink-0">${item.miles.toFixed(1)} mi</span>
+                        ${item.wasBumped ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">+1 Tier</span>` : ''}
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="text-[10px] text-slate-500">${item.time}</span>
-                        <span class="text-sm font-black text-[#38bdf8]">${item.price}</span>
+                        <span class="text-[10px] theme-muted-text">${item.time}</span>
+                        <span class="text-sm font-black theme-accent-text">${item.price}</span>
                     </div>
                 </div>
             `}).join('');
@@ -1384,36 +1533,59 @@
         }
 
         let draftTiers = [];
+        let draftTheme = state.theme;
 
         function openSettings() {
             draftTiers = state.tiers.map(t => ({ ...t }));
+            draftTheme = state.theme;
             document.getElementById('extraMileInput').value = state.extraPerMile;
+            document.getElementById('noHouseBufferInput').value = state.noHouseBuffer;
+            updateThemeOptionButtons();
             renderTierRows();
             document.getElementById('settingsModal').classList.remove('hidden');
         }
 
         function closeSettings() {
+            applyTheme(state.theme);
             document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function selectDraftTheme(t) {
+            draftTheme = t;
+            applyTheme(t);
+            updateThemeOptionButtons();
+        }
+
+        function updateThemeOptionButtons() {
+            ['highvis', 'blue', 'light'].forEach(id => {
+                const el = document.getElementById(`themeOpt-${id}`);
+                if (!el) return;
+                if (id === draftTheme) {
+                    el.classList.add('ring-2', 'ring-offset-1', 'ring-amber-400');
+                } else {
+                    el.classList.remove('ring-2', 'ring-offset-1', 'ring-amber-400');
+                }
+            });
         }
 
         function renderTierRows() {
             const container = document.getElementById('tiersContainer');
             container.innerHTML = draftTiers.map((tier, idx) => `
-                <div class="flex items-center justify-between gap-2 bg-[#0f172a] p-2.5 rounded-2xl border border-[#334155]">
+                <div class="flex items-center justify-between gap-2 theme-sub p-2.5 rounded-2xl border">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-semibold text-slate-400">Up to</span>
+                        <span class="text-xs font-semibold theme-muted-text">Up to</span>
                         <input type="number" step="0.1" min="0.1" value="${tier.maxMiles}"
                             onchange="updateDraftTier(${idx}, 'maxMiles', this.value)"
-                            class="w-16 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2 py-1.5 text-center font-bold text-white focus:outline-none">
-                        <span class="text-xs font-semibold text-slate-400">mi</span>
+                            class="w-16 theme-card border rounded-xl px-2 py-1.5 text-center font-bold focus:outline-none">
+                        <span class="text-xs font-semibold theme-muted-text">mi</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[#38bdf8] font-bold">£</span>
+                        <span class="theme-accent-text font-bold">£</span>
                         <input type="number" step="0.10" min="0" value="${tier.price}"
                             onchange="updateDraftTier(${idx}, 'price', this.value)"
-                            class="w-20 bg-[#1e293b] border border-[#334155] focus:border-[#38bdf8] rounded-xl px-2 py-1.5 text-right font-bold text-white focus:outline-none">
+                            class="w-20 theme-card border rounded-xl px-2 py-1.5 text-right font-bold focus:outline-none">
                         ${draftTiers.length > 1 ? `
-                            <button type="button" onclick="removeTierRow(${idx})" class="ml-1 p-1.5 text-slate-500 hover:text-red-400 font-bold" title="Remove Tier">✕</button>
+                            <button type="button" onclick="removeTierRow(${idx})" class="ml-1 p-1.5 theme-muted-text hover:text-red-400 font-bold" title="Remove Tier">✕</button>
                         ` : ''}
                     </div>
                 </div>
@@ -1444,17 +1616,25 @@
                 .filter(t => t.maxMiles > 0)
                 .sort((a, b) => a.maxMiles - b.maxMiles);
             state.extraPerMile = parseFloat(document.getElementById('extraMileInput').value) || 0;
+            const bufVal = parseFloat(document.getElementById('noHouseBufferInput').value);
+            state.noHouseBuffer = Number.isFinite(bufVal) && bufVal >= 0 ? bufVal : DEFAULT_NO_HOUSE_BUFFER;
+            state.theme = draftTheme;
 
             localStorage.setItem('mp_tiers_v3', JSON.stringify(state.tiers));
             localStorage.setItem('mp_extra_per_mile', state.extraPerMile);
+            localStorage.setItem('mp_no_house_buffer', state.noHouseBuffer);
+            localStorage.setItem('mp_theme', state.theme);
+            applyTheme(state.theme);
             closeSettings();
-            showBanner('Pricing tiers saved!', 'success');
+            showBanner('Pricing & theme settings saved!', 'success');
             setTimeout(hideBanner, 2000);
         }
 
         function resetDefaultTiers() {
             draftTiers = DEFAULT_TIERS.map(t => ({ ...t }));
             document.getElementById('extraMileInput').value = DEFAULT_EXTRA_PER_MILE;
+            document.getElementById('noHouseBufferInput').value = DEFAULT_NO_HOUSE_BUFFER;
+            selectDraftTheme('highvis');
             renderTierRows();
         }
     </script>
