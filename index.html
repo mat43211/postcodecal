@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>MilePrice UK - Voice Delivery Calculator</title>
+    
+    <!-- Dynamic PWA Web App Manifest via Data URI -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"MilePrice UK Delivery","short_name":"MilePrice","start_url":".","display":"standalone","background_color":"#09090b","theme_color":"#10b981","icons":[{"src":"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2310b981%22/><path d=%22M50 22a18 18 0 0 0-18 18c0 13.5 18 35 18 35s18-21.5 18-35a18 18 0 0 0-18-18zm0 25a7 7 0 1 1 0-14 7 7 0 0 1 0 14z%22 fill=%22%2309090b%22/></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-ring': 'pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+                    },
+                    keyframes: {
+                        pulseRing: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0.8' },
+                            '70%': { transform: 'scale(1.35)', opacity: '0' },
+                            '100%': { transform: 'scale(1.35)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Prevent double-tap zoom on mobile while keeping scrolling smooth */
+        button, input {
+            touch-action: manipulation;
+        }
+        body {
+            background-color: #09090b;
+            color: #fafafa;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-4 py-3 select-none">
+
+    <!-- Top Navigation & Base Location Bar -->
+    <header class="w-full space-y-2.5">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight text-white leading-none">MilePrice <span class="text-emerald-400">UK</span></h1>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Hands-Free Receipt Calculator</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Voice Readout Toggle -->
+                <button id="voiceToggleBtn" onclick="toggleVoiceReadout()" title="Toggle Earphone Voice Readout"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-emerald-400 active:scale-95 transition">
+                    <svg id="voiceIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    <svg id="voiceIconOff" class="w-4 h-4 hidden text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+                    </svg>
+                    <span id="voiceToggleLabel">Speak</span>
+                </button>
+
+                <!-- Pricing Tiers Settings Button -->
+                <button onclick="openSettings()" title="Edit Pricing Tiers"
+                    class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Compact Origin / Base Location Bar -->
+        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">From:</span>
+                <input id="basePostcodeInput" type="text" placeholder="Shop Postcode (e.g. ST1 1AA)" maxlength="9"
+                    onchange="saveBasePostcode()"
+                    class="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl px-2.5 py-1.5 text-sm font-bold uppercase text-white placeholder-zinc-600 focus:outline-none">
+            </div>
+            <button id="gpsToggleBtn" onclick="toggleGpsMode()"
+                class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 active:scale-95 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-5.636-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-12.728l1.414 1.414m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                </svg>
+                <span id="gpsBtnText">Use GPS</span>
+            </button>
+        </div>
+
+        <!-- Inline Status / Notification Banner (Replaces alert()) -->
+        <div id="statusBanner" class="hidden rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between">
+            <span id="statusBannerText"></span>
+            <button onclick="hideBanner()" class="ml-2 opacity-75 hover:opacity-100 font-bold">✕</button>
+        </div>
+    </header>
+
+    <!-- Main Central Area: Result Display + Giant Mic Button -->
+    <main class="flex-1 flex flex-col items-center justify-center my-3 space-y-4 w-full">
+
+        <!-- High-Contrast Output Card -->
+        <div id="resultCard" class="w-full bg-zinc-900 border-2 border-zinc-800 rounded-3xl p-4 shadow-xl transition-all duration-200">
+            <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2.5 mb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block">Destination Postcode</span>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span id="displayPostcode" class="text-2xl font-black tracking-wide text-white">--- ---</span>
+                        <span id="routeBadge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Road</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block">Distance</span>
+                    <div class="mt-0.5 flex items-baseline justify-end gap-1">
+                        <span id="displayMiles" class="text-3xl font-black text-amber-400">--</span>
+                        <span class="text-sm font-bold text-zinc-400">mi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Massive Price Display for Receipt Writing -->
+            <div class="flex items-center justify-between bg-zinc-950/90 rounded-2xl px-4 py-3 border border-zinc-800/90">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-400 block">Receipt Price</span>
+                    <span id="displayTierLabel" class="text-[11px] text-zinc-500">Tap mic & speak postcode</span>
+                </div>
+                <div id="displayPrice" class="text-5xl font-black tracking-tight text-emerald-400">
+                    £--
+                </div>
+            </div>
+        </div>
+
+        <!-- Giant One-Tap Microphone Button -->
+        <div class="relative flex flex-col items-center justify-center py-2">
+            <!-- Animated Pulse Ring (visible while listening) -->
+            <div id="micPulseRing" class="hidden absolute w-36 h-36 rounded-full bg-rose-500/30 animate-pulse-ring pointer-events-none"></div>
+
+            <button id="micButton" onclick="handleMicButtonTap()"
+                class="relative z-10 w-36 h-36 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-95 shadow-[0_0_40px_rgba(16,185,129,0.3)] border-4 border-emerald-300/30 flex flex-col items-center justify-center text-zinc-950 transition-all duration-150">
+                <svg id="micIcon" class="w-14 h-14 mb-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+                </svg>
+                <span id="micButtonText" class="text-xs font-black uppercase tracking-wider">Tap to Speak</span>
+            </button>
+
+            <p id="micSubStatus" class="mt-3 text-xs font-semibold text-zinc-400 text-center min-h-[18px]">
+                Ready for postcode
+            </p>
+        </div>
+
+        <!-- Clean Manual Input Fallback -->
+        <form onsubmit="handleManualSubmit(event)" class="w-full flex items-center gap-2">
+            <input id="manualPostcodeInput" type="text" placeholder="Or type postcode (e.g. ST3 4PR)" maxlength="9"
+                class="flex-1 bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-2xl px-4 py-3 text-base font-bold uppercase text-white placeholder-zinc-500 focus:outline-none">
+            <button type="submit"
+                class="px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sm font-extrabold text-white active:scale-95 transition">
+                Go
+            </button>
+        </form>
+    </main>
+
+    <!-- Recent History List (Last 10 Postcodes) -->
+    <footer class="w-full bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Recent Receipts</span>
+            <button onclick="clearHistory()" class="text-[11px] font-semibold text-zinc-500 hover:text-zinc-300">Clear</button>
+        </div>
+        <div id="historyList" class="max-h-28 overflow-y-auto space-y-1.5 pr-1">
+            <p class="text-xs text-zinc-600 text-center py-2">No postcodes checked yet</p>
+        </div>
+    </footer>
+
+    <!-- Pricing Tiers Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h2 class="text-lg font-extrabold text-white">Delivery Pricing Tiers</h2>
+                <button onclick="closeSettings()" class="p-1.5 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-2xl border border-zinc-800">
+                    <span class="font-semibold text-zinc-300">0.0 – 2.0 miles</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-zinc-400 font-bold">£</span>
+                        <input id="tier1Input" type="number" step="0.10" min="0" class="w-20 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1 text-right font-bold text-white">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-2xl border border-zinc-800">
+                    <span class="font-semibold text-zinc-300">2.1 – 3.0 miles</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-zinc-400 font-bold">£</span>
+                        <input id="tier2Input" type="number" step="0.10" min="0" class="w-20 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1 text-right font-bold text-white">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-2xl border border-zinc-800">
+                    <span class="font-semibold text-zinc-300">3.1 – 4.0 miles</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-zinc-400 font-bold">£</span>
+                        <input id="tier3Input" type="number" step="0.10" min="0" class="w-20 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1 text-right font-bold text-white">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-2xl border border-zinc-800">
+                    <span class="font-semibold text-zinc-300">4.1 – 5.0 miles</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-zinc-400 font-bold">£</span>
+                        <input id="tier4Input" type="number" step="0.10" min="0" class="w-20 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1 text-right font-bold text-white">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-zinc-950 p-3 rounded-2xl border border-zinc-800">
+                    <div>
+                        <span class="font-semibold text-zinc-300 block">Over 5.0 miles</span>
+                        <span class="text-[11px] text-zinc-500">Added per extra mile over 5.0</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-zinc-400 font-bold">+£</span>
+                        <input id="extraMileInput" type="number" step="0.10" min="0" class="w-20 bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1 text-right font-bold text-white">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="resetDefaultTiers()" class="px-4 py-3 rounded-2xl bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white">
+                    Reset Defaults
+                </button>
+                <button onclick="saveSettings()" class="flex-1 py-3 rounded-2xl bg-emerald-500 text-zinc-950 font-extrabold text-sm active:scale-95 transition">
+                    Save Prices
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & STORAGE MANAGEMENT
+        // ==========================================
+        const DEFAULT_TIERS = {
+            t1: 1.50, // 0 - 2.0 miles
+            t2: 2.00, // 2.1 - 3.0 miles
+            t3: 3.00, // 3.1 - 4.0 miles
+            t4: 4.00, // 4.1 - 5.0 miles
+            extraPerMile: 1.00 // Over 5.0 miles
+        };
+
+        let state = {
+            basePostcode: localStorage.getItem('mp_base_postcode') || '',
+            baseCoords: JSON.parse(localStorage.getItem('mp_base_coords') || 'null'),
+            useGps: localStorage.getItem('mp_use_gps') === 'true',
+            speakEnabled: localStorage.getItem('mp_speak_enabled') !== 'false', // Default true
+            tiers: JSON.parse(localStorage.getItem('mp_tiers') || JSON.stringify(DEFAULT_TIERS)),
+            history: JSON.parse(localStorage.getItem('mp_history') || '[]'),
+            isListening: false
+        };
+
+        let recognition = null;
+        let currentGpsCoords = null;
+
+        // ==========================================
+        // 2. INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('basePostcodeInput').value = state.basePostcode;
+            updateGpsButtonUI();
+            updateVoiceButtonUI();
+            renderHistory();
+            initSpeechRecognition();
+
+            // If GPS mode was previously left on, acquire fix silently
+            if (state.useGps) {
+                fetchCurrentGps(true);
+            }
+        });
+
+        // ==========================================
+        // 3. UI HELPERS & BANNERS
+        // ==========================================
+        function showBanner(msg, type = 'error') {
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusBannerText');
+            banner.classList.remove('hidden', 'bg-rose-500/20', 'border', 'border-rose-500/40', 'text-rose-200', 'bg-amber-500/20', 'border-amber-500/40', 'text-amber-200', 'bg-emerald-500/20', 'border-emerald-500/40', 'text-emerald-200');
+            
+            if (type === 'error') {
+                banner.classList.add('bg-rose-500/20', 'border', 'border-rose-500/40', 'text-rose-200');
+            } else if (type === 'warn') {
+                banner.classList.add('bg-amber-500/20', 'border', 'border-amber-500/40', 'text-amber-200');
+            } else {
+                banner.classList.add('bg-emerald-500/20', 'border', 'border-emerald-500/40', 'text-emerald-200');
+            }
+            text.textContent = msg;
+        }
+
+        function hideBanner() {
+            document.getElementById('statusBanner').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 4. ORIGIN / BASE LOCATION & GPS
+        // ==========================================
+        async function saveBasePostcode() {
+            const raw = document.getElementById('basePostcodeInput').value;
+            const cleaned = cleanUKPostcode(raw);
+            document.getElementById('basePostcodeInput').value = cleaned;
+
+            if (!cleaned) {
+                state.basePostcode = '';
+                state.baseCoords = null;
+                localStorage.removeItem('mp_base_postcode');
+                localStorage.removeItem('mp_base_coords');
+                return;
+            }
+
+            try {
+                const coords = await geocodeUKPostcode(cleaned);
+                state.basePostcode = coords.postcode;
+                state.baseCoords = { lat: coords.lat, lon: coords.lon };
+                state.useGps = false;
+                localStorage.setItem('mp_base_postcode', state.basePostcode);
+                localStorage.setItem('mp_base_coords', JSON.stringify(state.baseCoords));
+                localStorage.setItem('mp_use_gps', 'false');
+                document.getElementById('basePostcodeInput').value = state.basePostcode;
+                updateGpsButtonUI();
+                showBanner(`Shop base set to ${state.basePostcode}`, 'success');
+                setTimeout(hideBanner, 2500);
+            } catch (err) {
+                showBanner(err.message, 'error');
+            }
+        }
+
+        function toggleGpsMode() {
+            state.useGps = !state.useGps;
+            localStorage.setItem('mp_use_gps', state.useGps);
+            updateGpsButtonUI();
+            if (state.useGps) {
+                fetchCurrentGps(false);
+            } else {
+                hideBanner();
+            }
+        }
+
+        function updateGpsButtonUI() {
+            const btn = document.getElementById('gpsToggleBtn');
+            const input = document.getElementById('basePostcodeInput');
+            const label = document.getElementById('gpsBtnText');
+
+            if (state.useGps) {
+                btn.classList.remove('bg-zinc-800', 'border-zinc-700', 'text-zinc-300');
+                btn.classList.add('bg-emerald-500/20', 'border-emerald-500/50', 'text-emerald-300');
+                label.textContent = 'GPS Active';
+                input.disabled = true;
+                input.classList.add('opacity-40');
+            } else {
+                btn.classList.add('bg-zinc-800', 'border-zinc-700', 'text-zinc-300');
+                btn.classList.remove('bg-emerald-500/20', 'border-emerald-500/50', 'text-emerald-300');
+                label.textContent = 'Use GPS';
+                input.disabled = false;
+                input.classList.remove('opacity-40');
+            }
+        }
+
+        function fetchCurrentGps(silent = false) {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    const msg = 'GPS not supported on this browser.';
+                    if (!silent) showBanner(msg, 'error');
+                    return reject(new Error(msg));
+                }
+                if (!silent) showBanner('Getting current GPS location...', 'warn');
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        currentGpsCoords = {
+                            lat: pos.coords.latitude,
+                            lon: pos.coords.longitude
+                        };
+                        if (!silent) {
+                            showBanner('GPS location locked.', 'success');
+                            setTimeout(hideBanner, 2000);
+                        }
+                        resolve(currentGpsCoords);
+                    },
+                    (err) => {
+                        const msg = 'Could not get GPS fix. Enable location permissions or enter shop postcode.';
+                        showBanner(msg, 'error');
+                        reject(new Error(msg));
+                    },
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+                );
+            });
+        }
+
+        // ==========================================
+        // 5. WEB SPEECH API (VOICE RECOGNITION)
+        // ==========================================
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                document.getElementById('micSubStatus').textContent = 'Voice not supported here — use text box below';
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-GB';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+            recognition.continuous = false;
+
+            recognition.onstart = () => {
+                state.isListening = true;
+                setMicUIState('listening');
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                const cleanedPreview = cleanUKPostcode(transcript);
+                document.getElementById('micSubStatus').textContent = `Heard: "${cleanedPreview || transcript}"`;
+
+                if (event.results[0].isFinal) {
+                    processPostcodeQuery(transcript);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                state.isListening = false;
+                setMicUIState('idle');
+                if (event.error === 'aborted') return; // User tapped mic again to reset
+                if (event.error === 'no-speech') {
+                    document.getElementById('micSubStatus').textContent = 'No speech heard — tap mic to try again';
+                } else if (event.error === 'not-allowed') {
+                    showBanner('Microphone permission denied. Please allow mic access in browser settings.', 'error');
+                } else {
+                    document.getElementById('micSubStatus').textContent = `Mic error (${event.error}) — tap to retry`;
+                }
+            };
+
+            recognition.onend = () => {
+                state.isListening = false;
+                setMicUIState('idle');
+            };
+        }
+
+        function handleMicButtonTap() {
+            // Stop any ongoing speech synthesis readout immediately so mic doesn't hear itself
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            if (!recognition) {
+                showBanner('Voice recognition not supported in this browser. Please use Chrome on Android.', 'error');
+                return;
+            }
+
+            // If already listening, abort current session and immediately restart fresh for next postcode
+            if (state.isListening) {
+                try {
+                    recognition.abort();
+                } catch (e) {}
+                setTimeout(() => {
+                    try {
+                        recognition.start();
+                    } catch (e) {}
+                }, 120);
+            } else {
+                hideBanner();
+                try {
+                    recognition.start();
+                } catch (e) {
+                    // Fallback reset if in transitional state
+                    recognition.abort();
+                    setTimeout(() => recognition.start(), 150);
+                }
+            }
+        }
+
+        function setMicUIState(mode) {
+            const btn = document.getElementById('micButton');
+            const btnText = document.getElementById('micButtonText');
+            const pulseRing = document.getElementById('micPulseRing');
+            const subStatus = document.getElementById('micSubStatus');
+
+            if (mode === 'listening') {
+                btn.classList.remove('from-emerald-500', 'to-emerald-600', 'shadow-[0_0_40px_rgba(16,185,129,0.3)]', 'border-emerald-300/30', 'text-zinc-950');
+                btn.classList.add('from-rose-500', 'to-rose-600', 'shadow-[0_0_45px_rgba(244,63,94,0.45)]', 'border-rose-300/40', 'text-white');
+                btnText.textContent = 'Listening...';
+                pulseRing.classList.remove('hidden');
+                subStatus.textContent = 'Speak postcode now (tap again to reset)';
+            } else {
+                btn.classList.add('from-emerald-500', 'to-emerald-600', 'shadow-[0_0_40px_rgba(16,185,129,0.3)]', 'border-emerald-300/30', 'text-zinc-950');
+                btn.classList.remove('from-rose-500', 'to-rose-600', 'shadow-[0_0_45px_rgba(244,63,94,0.45)]', 'border-rose-300/40', 'text-white');
+                btnText.textContent = 'Tap to Speak';
+                pulseRing.classList.add('hidden');
+            }
+        }
+
+        function handleManualSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('manualPostcodeInput');
+            if (!input.value.trim()) return;
+            processPostcodeQuery(input.value);
+            input.value = '';
+            input.blur();
+        }
+
+        // ==========================================
+        // 6. UK POSTCODE CLEANING & GEOCODING
+        // ==========================================
+        function cleanUKPostcode(rawInput) {
+            if (!rawInput) return '';
+            let str = rawInput.toUpperCase().trim();
+
+            // Replace common spoken phonetic words with digits/letters
+            const phoneticMap = {
+                'ZERO': '0',
+                'OH': '0',
+                'ONE': '1',
+                'TWO': '2',
+                'THREE': '3',
+                'FOUR': '4',
+                'FIVE': '5',
+                'SIX': '6',
+                'SEVEN': '7',
+                'EIGHT': '8',
+                'NINE': '9'
+            };
+
+            str = str.split(/\s+/).map(token => phoneticMap[token] || token).join('');
+            // Strip everything except alphanumeric
+            str = str.replace(/[^A-Z0-9]/g, '');
+
+            // Format standard UK postcode (last 3 characters are always the inward code)
+            if (str.length >= 5 && str.length <= 7) {
+                return str.slice(0, -3) + ' ' + str.slice(-3);
+            }
+            return str;
+        }
+
+        async function geocodeUKPostcode(postcode) {
+            const stripped = postcode.replace(/\s+/g, '');
+            if (stripped.length < 5 || stripped.length > 7) {
+                throw new Error(`"${postcode}" doesn't look like a full UK postcode.`);
+            }
+
+            const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(stripped)}`);
+            const data = await res.json();
+
+            if (!res.ok || data.status !== 200 || !data.result) {
+                throw new Error(`Postcode "${postcode}" not found. Check & try again.`);
+            }
+
+            return {
+                postcode: data.result.postcode,
+                lat: data.result.latitude,
+                lon: data.result.longitude
+            };
+        }
+
+        // ==========================================
+        // 7. DRIVING DISTANCE & PRICING ENGINE
+        // ==========================================
+        async function processPostcodeQuery(rawSpokenOrTyped) {
+            hideBanner();
+            const cleanedPostcode = cleanUKPostcode(rawSpokenOrTyped);
+            document.getElementById('displayPostcode').textContent = cleanedPostcode || rawSpokenOrTyped.toUpperCase();
+            document.getElementById('micSubStatus').textContent = `Looking up ${cleanedPostcode}...`;
+
+            try {
+                // 1. Resolve Origin Coordinates
+                let originCoords = null;
+                if (state.useGps) {
+                    originCoords = await fetchCurrentGps(true);
+                } else {
+                    if (!state.basePostcode) {
+                        throw new Error('Please set your Shop/Base Postcode at the top (or tap "Use GPS") first.');
+                    }
+                    if (!state.baseCoords) {
+                        const baseGeo = await geocodeUKPostcode(state.basePostcode);
+                        state.baseCoords = { lat: baseGeo.lat, lon: baseGeo.lon };
+                        localStorage.setItem('mp_base_coords', JSON.stringify(state.baseCoords));
+                    }
+                    originCoords = state.baseCoords;
+                }
+
+                // 2. Resolve Destination Coordinates
+                const destGeo = await geocodeUKPostcode(cleanedPostcode);
+                document.getElementById('displayPostcode').textContent = destGeo.postcode;
+
+                // 3. Get Road Driving Distance (OSRM with Haversine fallback)
+                const routeResult = await getDrivingDistanceMiles(originCoords, { lat: destGeo.lat, lon: destGeo.lon });
+
+                // 4. Calculate Price from Tiers
+                const pricing = calculateDeliveryPrice(routeResult.miles);
+
+                // 5. Update UI
+                updateResultDisplay(destGeo.postcode, routeResult.miles, routeResult.isEstimated, pricing);
+
+                // 6. Save to History
+                addToHistory({
+                    postcode: destGeo.postcode,
+                    miles: routeResult.miles,
+                    price: pricing.priceFormatted,
+                    isEstimated: routeResult.isEstimated,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+
+                // 7. Speak Result into Earphones
+                speakResult(routeResult.miles, pricing.price);
+                document.getElementById('micSubStatus').textContent = 'Done — tap mic for next postcode';
+
+            } catch (err) {
+                showBanner(err.message, 'error');
+                document.getElementById('micSubStatus').textContent = 'Tap mic to try again';
+                speakText('Sorry, postcode not found.');
+            }
+        }
+
+        async function getDrivingDistanceMiles(origin, dest) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                const url = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${dest.lon},${dest.lat}?overview=false`;
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!res.ok) throw new Error('OSRM unavailable');
+                const data = await res.json();
+
+                if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                    const meters = data.routes[0].distance;
+                    const miles = Math.round((meters / 1609.344) * 10) / 10;
+                    return { miles, isEstimated: false };
+                }
+                throw new Error('No road route returned');
+            } catch (e) {
+                // Graceful fallback: Straight-line Haversine distance * 1.25 road winding factor
+                const R = 3958.8; // Earth radius in miles
+                const dLat = (dest.lat - origin.lat) * Math.PI / 180;
+                const dLon = (dest.lon - origin.lon) * Math.PI / 180;
+                const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                          Math.cos(origin.lat * Math.PI / 180) * Math.cos(dest.lat * Math.PI / 180) *
+                          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                const estMiles = Math.round((R * c * 1.25) * 10) / 10;
+                return { miles: estMiles, isEstimated: true };
+            }
+        }
+
+        function calculateDeliveryPrice(miles) {
+            const t = state.tiers;
+            let price = 0;
+            let tierDesc = '';
+
+            if (miles <= 2.0) {
+                price = Number(t.t1);
+                tierDesc = 'Tier: 0 – 2.0 mi';
+            } else if (miles <= 3.0) {
+                price = Number(t.t2);
+                tierDesc = 'Tier: 2.1 – 3.0 mi';
+            } else if (miles <= 4.0) {
+                price = Number(t.t3);
+                tierDesc = 'Tier: 3.1 – 4.0 mi';
+            } else if (miles <= 5.0) {
+                price = Number(t.t4);
+                tierDesc = 'Tier: 4.1 – 5.0 mi';
+            } else {
+                const extraMiles = Math.ceil(miles - 5.0);
+                price = Number(t.t4) + (extraMiles * Number(t.extraPerMile));
+                tierDesc = `Over 5 mi (+${extraMiles} extra mi)`;
+            }
+
+            // Format cleanly (e.g., £2 or £1.50)
+            const priceFormatted = Number.isInteger(price) ? `£${price}` : `£${price.toFixed(2)}`;
+            return { price, priceFormatted, tierDesc };
+        }
+
+        function updateResultDisplay(postcode, miles, isEstimated, pricing) {
+            const card = document.getElementById('resultCard');
+            document.getElementById('displayPostcode').textContent = postcode;
+            document.getElementById('displayMiles').textContent = miles.toFixed(1);
+            document.getElementById('displayPrice').textContent = pricing.priceFormatted;
+            document.getElementById('displayTierLabel').textContent = pricing.tierDesc;
+
+            const badge = document.getElementById('routeBadge');
+            badge.classList.remove('hidden');
+            if (isEstimated) {
+                badge.textContent = 'Est. Road';
+                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+            } else {
+                badge.textContent = 'Driving';
+                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+            }
+
+            // Subtle highlight flash on result card
+            card.classList.add('border-emerald-500/70');
+            setTimeout(() => card.classList.remove('border-emerald-500/70'), 900);
+        }
+
+        // ==========================================
+        // 8. VOICE READOUT (EARPHONES)
+        // ==========================================
+        function toggleVoiceReadout() {
+            state.speakEnabled = !state.speakEnabled;
+            localStorage.setItem('mp_speak_enabled', state.speakEnabled);
+            updateVoiceButtonUI();
+            if (state.speakEnabled) {
+                speakText('Voice readout on');
+            }
+        }
+
+        function updateVoiceButtonUI() {
+            const btn = document.getElementById('voiceToggleBtn');
+            const iconOn = document.getElementById('voiceIconOn');
+            const iconOff = document.getElementById('voiceIconOff');
+            const label = document.getElementById('voiceToggleLabel');
+
+            if (state.speakEnabled) {
+                btn.classList.remove('text-zinc-500');
+                btn.classList.add('text-emerald-400');
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                label.textContent = 'Speak';
+            } else {
+                btn.classList.add('text-zinc-500');
+                btn.classList.remove('text-emerald-400');
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                label.textContent = 'Muted';
+            }
+        }
+
+        function speakResult(miles, price) {
+            if (!state.speakEnabled) return;
+            const pounds = Math.floor(price);
+            const pence = Math.round((price - pounds) * 100);
+            let priceSpeech = `${pounds} pound${pounds === 1 ? '' : 's'}`;
+            if (pence > 0) {
+                priceSpeech += ` ${pence}`;
+            }
+            speakText(`${miles.toFixed(1)} miles, ${priceSpeech}`);
+        }
+
+        function speakText(text) {
+            if (!state.speakEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-GB';
+            utterance.rate = 1.08;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ==========================================
+        // 9. HISTORY & SETTINGS DRAWER
+        // ==========================================
+        function addToHistory(entry) {
+            state.history.unshift(entry);
+            if (state.history.length > 10) state.history.pop();
+            localStorage.setItem('mp_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (state.history.length === 0) {
+                container.innerHTML = '<p class="text-xs text-zinc-600 text-center py-2">No postcodes checked yet</p>';
+                return;
+            }
+
+            container.innerHTML = state.history.map(item => `
+                <div onclick="processPostcodeQuery('${item.postcode}')"
+                    class="flex items-center justify-between bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800/80 rounded-xl px-3 py-2 cursor-pointer active:scale-[0.99] transition">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-black text-white tracking-wide">${item.postcode}</span>
+                        <span class="text-[11px] font-semibold text-amber-400">${item.miles.toFixed(1)} mi${item.isEstimated ? ' (est)' : ''}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-[10px] text-zinc-500">${item.time}</span>
+                        <span class="text-sm font-black text-emerald-400">${item.price}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            state.history = [];
+            localStorage.removeItem('mp_history');
+            renderHistory();
+        }
+
+        function openSettings() {
+            document.getElementById('tier1Input').value = state.tiers.t1;
+            document.getElementById('tier2Input').value = state.tiers.t2;
+            document.getElementById('tier3Input').value = state.tiers.t3;
+            document.getElementById('tier4Input').value = state.tiers.t4;
+            document.getElementById('extraMileInput').value = state.tiers.extraPerMile;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            state.tiers = {
+                t1: parseFloat(document.getElementById('tier1Input').value) || 0,
+                t2: parseFloat(document.getElementById('tier2Input').value) || 0,
+                t3: parseFloat(document.getElementById('tier3Input').value) || 0,
+                t4: parseFloat(document.getElementById('tier4Input').value) || 0,
+                extraPerMile: parseFloat(document.getElementById('extraMileInput').value) || 0
+            };
+            localStorage.setItem('mp_tiers', JSON.stringify(state.tiers));
+            closeSettings();
+            showBanner('Pricing tiers saved.', 'success');
+            setTimeout(hideBanner, 2000);
+        }
+
+        function resetDefaultTiers() {
+            state.tiers = { ...DEFAULT_TIERS };
+            document.getElementById('tier1Input').value = state.tiers.t1;
+            document.getElementById('tier2Input').value = state.tiers.t2;
+            document.getElementById('tier3Input').value = state.tiers.t3;
+            document.getElementById('tier4Input').value = state.tiers.t4;
+            document.getElementById('extraMileInput').value = state.tiers.extraPerMile;
+        }
+    </script>
+</body>
+</html>
