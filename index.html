@@ -136,9 +136,9 @@
 <body class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-3.5 py-3 select-none">
 
     <!-- ===================================================================== -->
-    <!-- 1. TOP HEADER & SHOP STARTING LOCATION SETUP                          -->
+    <!-- 1. TOP HEADER & COLLAPSIBLE SHOP STARTING LOCATION SETUP              -->
     <!-- ===================================================================== -->
-    <header class="w-full space-y-2.5">
+    <header class="w-full space-y-2">
         <!-- App Title & Quick Controls -->
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -179,42 +179,56 @@
             </div>
         </div>
 
-        <!-- Shop / Starting Location Setup Card -->
-        <div class="relative theme-card border rounded-2xl p-2.5 space-y-2 shadow-md">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider theme-accent-text">Shop / Starting Location</span>
-                <button id="gpsToggleBtn" onclick="toggleGpsMode()"
-                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg theme-sub border text-[11px] font-bold theme-muted-text active:scale-95 transition">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-5.636-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-12.728l1.414 1.414m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
+        <!-- Collapsible Shop / Starting Location Setup Card -->
+        <div class="relative theme-card border rounded-2xl px-3 py-2 shadow-md">
+            <!-- Always-Visible Compact Summary Header Bar -->
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="toggleShopPanel()" class="flex-1 min-w-0 flex items-center gap-2 text-left py-0.5">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent-main);"></span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider theme-muted-text shrink-0">From:</span>
+                    <span id="lockedShopText" class="text-xs font-bold truncate">Enter shop details & tap Search</span>
+                </button>
+                <button id="shopCollapseToggleBtn" type="button" onclick="toggleShopPanel()"
+                    class="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg theme-sub border text-[11px] font-extrabold theme-accent-text active:scale-95 transition">
+                    <span id="shopCollapseBtnLabel">Edit</span>
+                    <svg id="shopChevronIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                     </svg>
-                    <span id="gpsBtnText">Use GPS</span>
                 </button>
             </div>
 
-            <!-- Separate Explicit Fields for Shop House No./Name + Street/Postcode -->
-            <form onsubmit="handleShopSearchSubmit(event)" class="space-y-1.5">
-                <div class="grid grid-cols-5 gap-1.5">
-                    <input id="shopHouseInput" type="text" placeholder="House No. / Shop Name"
-                        class="col-span-2 theme-sub border rounded-xl px-2.5 py-2 text-xs font-semibold placeholder-slate-500 focus:outline-none">
-                    <input id="shopStreetInput" type="text" placeholder="Street or Shop Postcode"
-                        class="col-span-3 theme-sub border rounded-xl px-2.5 py-2 text-xs font-semibold placeholder-slate-500 focus:outline-none">
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                    <!-- Locked Shop Badge -->
-                    <div id="lockedShopBadge" class="flex-1 min-w-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl theme-badge border text-[11px]">
-                        <span class="w-2 h-2 rounded-full bg-current shrink-0"></span>
-                        <span id="lockedShopText" class="truncate font-semibold">Enter shop details & tap Search</span>
-                    </div>
-                    <button id="shopSearchBtn" type="submit"
-                        class="shrink-0 px-4 py-1.5 rounded-xl theme-primary-btn text-xs font-extrabold shadow-sm active:scale-95 transition">
-                        Search
+            <!-- Collapsible Shop Search & GPS Body -->
+            <div id="shopPanelBody" class="mt-2.5 pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text">Set Shop Door / Base Postcode</span>
+                    <button id="gpsToggleBtn" type="button" onclick="toggleGpsMode()"
+                        class="flex items-center gap-1 px-2.5 py-1 rounded-lg theme-sub border text-[11px] font-bold theme-muted-text active:scale-95 transition">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2m-5.636-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m0-12.728l1.414 1.414m9.9 9.9l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                        </svg>
+                        <span id="gpsBtnText">Use GPS</span>
                     </button>
                 </div>
-            </form>
 
-            <!-- Interactive Nominatim Search Results Dropdown -->
-            <div id="shopSearchResults" class="hidden theme-sub border rounded-xl overflow-hidden shadow-2xl divide-y divide-slate-800"></div>
+                <!-- Separate Explicit Fields for Shop House No./Name + Street/Postcode -->
+                <form onsubmit="handleShopSearchSubmit(event)" class="space-y-1.5">
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <input id="shopHouseInput" type="text" placeholder="House No. / Shop"
+                            class="col-span-2 theme-sub border rounded-xl px-2.5 py-2 text-xs font-semibold placeholder-slate-500 focus:outline-none">
+                        <input id="shopStreetInput" type="text" placeholder="Street or Shop Postcode"
+                            class="col-span-3 theme-sub border rounded-xl px-2.5 py-2 text-xs font-semibold placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <button id="shopSearchBtn" type="submit"
+                            class="w-full py-2 rounded-xl theme-primary-btn text-xs font-extrabold shadow-sm active:scale-95 transition">
+                            Search & Lock Shop Location
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Interactive Nominatim Search Results Dropdown -->
+                <div id="shopSearchResults" class="hidden theme-sub border rounded-xl overflow-hidden shadow-2xl divide-y divide-slate-800"></div>
+            </div>
         </div>
 
         <!-- Inline Status / Alert Banner -->
@@ -225,13 +239,39 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- 2. CENTRAL RECEIPT RESULT DISPLAY & VOICE / HANDS-FREE CONTROLS       -->
+    <!-- 2. HIGH-POSITION LARGE CUSTOMER SEARCH, RESULT CARD & VOICE MIC       -->
     <!-- ===================================================================== -->
-    <main class="flex-1 flex flex-col items-center justify-center my-2.5 space-y-3 w-full">
+    <main class="flex-1 flex flex-col justify-start my-2 space-y-2.5 w-full">
+
+        <!-- Prominent, Oversized Customer Postcode Entry Bar (High on Screen for Easy Thumb & Gboard Access) -->
+        <form onsubmit="handleManualSubmit(event)" class="w-full theme-card border-2 rounded-3xl p-2.5 shadow-lg space-y-1.5" style="border-color: var(--border-color);">
+            <div class="flex items-center justify-between px-1">
+                <label for="manualPostcodeInput" class="text-[11px] font-extrabold uppercase tracking-wider theme-accent-text">
+                    Customer House # & Postcode
+                </label>
+                <span class="text-[10px] font-semibold theme-muted-text">e.g. 20 ST3 8XD or ST3 8XD</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <input id="manualPostcodeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false"
+                        placeholder="20 ST3 8XD" maxlength="32"
+                        class="w-full theme-sub border-2 rounded-2xl pl-3.5 pr-9 py-3.5 text-xl font-black uppercase tracking-wider placeholder-slate-500 focus:outline-none"
+                        style="border-color: var(--border-color);">
+                    <button type="button" onclick="clearManualInput()" title="Clear input"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full theme-card border flex items-center justify-center text-xs font-extrabold theme-muted-text active:scale-90">
+                        ✕
+                    </button>
+                </div>
+                <button type="submit"
+                    class="shrink-0 px-5 py-3.5 rounded-2xl theme-primary-btn text-lg font-black uppercase tracking-wide shadow-md active:scale-95 transition">
+                    Go
+                </button>
+            </div>
+        </form>
 
         <!-- High-Contrast Price & Mileage Output Card -->
-        <div id="resultCard" class="w-full theme-card border-2 rounded-3xl p-4 shadow-xl transition-all duration-200">
-            <div class="flex items-center justify-between border-b pb-2.5 mb-2.5" style="border-color: var(--border-color);">
+        <div id="resultCard" class="w-full theme-card border-2 rounded-3xl p-3.5 shadow-xl transition-all duration-200">
+            <div class="flex items-center justify-between border-b pb-2 mb-2" style="border-color: var(--border-color);">
                 <div class="min-w-0 pr-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider theme-muted-text block">Customer Destination</span>
                     <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
@@ -250,8 +290,8 @@
             </div>
 
             <!-- Massive High-Visibility Price Display for Receipt Writing -->
-            <div class="flex items-center justify-between theme-sub rounded-2xl px-4 py-2.5 border gap-2">
-                <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center justify-between theme-sub rounded-2xl px-4 py-2 border gap-2">
+                <div class="min-w-0 flex-1 space-y-0.5">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="text-[11px] font-bold uppercase tracking-wider theme-muted-text">Receipt Price</span>
                         <span id="bumpBadge" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300">
@@ -266,11 +306,11 @@
             </div>
         </div>
 
-        <!-- Voice Control & Hands-Free Code Word Card -->
-        <div class="w-full theme-card border rounded-3xl p-3 flex flex-col items-center space-y-2.5 shadow-lg">
+        <!-- Compact Voice Control & Hands-Free Code Word Card -->
+        <div class="w-full theme-card border rounded-3xl p-2.5 flex flex-col items-center space-y-2 shadow-lg">
             
             <!-- Prominent Hands-Free Mode Toggle Bar -->
-            <div class="w-full flex items-center justify-between theme-sub border rounded-2xl px-3 py-2">
+            <div class="w-full flex items-center justify-between theme-sub border rounded-2xl px-3 py-1.5">
                 <div class="flex items-center gap-2 min-w-0">
                     <span id="wakeLockDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0" title="Screen Wake Lock Status"></span>
                     <div class="min-w-0">
@@ -279,43 +319,35 @@
                     </div>
                 </div>
                 <button id="handsFreeToggleBtn" type="button" role="switch" aria-checked="false" onclick="toggleHandsFreeMode()"
-                    class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
-                    <span id="handsFreeToggleKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+                    class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
+                    <span id="handsFreeToggleKnob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
                 </button>
             </div>
 
-            <!-- Giant One-Tap Microphone Button -->
-            <div class="relative flex flex-col items-center justify-center py-1">
-                <div id="micPulseRing" class="hidden absolute w-32 h-32 rounded-full animate-pulse-ring pointer-events-none" style="background-color: var(--accent-glow);"></div>
+            <!-- One-Tap Microphone Button & Live Status -->
+            <div class="w-full flex flex-col items-center justify-center py-2 space-y-2">
+                <div class="relative flex items-center justify-center">
+                    <div id="micPulseRing" class="hidden absolute w-32 h-32 rounded-full animate-pulse-ring pointer-events-none" style="background-color: var(--accent-glow);"></div>
 
-                <button id="micButton" type="button" onclick="handleMicButtonTap()"
-                    class="relative z-10 w-32 h-32 rounded-full theme-primary-btn active:scale-95 border-4 border-white/25 flex flex-col items-center justify-center transition-all duration-150"
-                    style="box-shadow: 0 0 35px var(--accent-glow);">
-                    <svg id="micIcon" class="w-12 h-12 mb-1" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
-                    </svg>
-                    <span id="micButtonText" class="text-[11px] font-black uppercase tracking-wider text-center px-2 leading-tight">Tap to Speak</span>
-                </button>
-            </div>
+                    <button id="micButton" type="button" onclick="handleMicButtonTap()"
+                        class="relative z-10 w-28 h-28 rounded-full theme-primary-btn active:scale-95 border-4 border-white/25 flex flex-col items-center justify-center transition-all duration-150"
+                        style="box-shadow: 0 0 28px var(--accent-glow);">
+                        <svg id="micIcon" class="w-10 h-10 mb-1" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+                        </svg>
+                        <span id="micButtonText" class="text-[11px] font-black uppercase tracking-wider text-center px-1 leading-tight">Tap to Speak</span>
+                    </button>
+                </div>
 
-            <!-- Live Recognition Status & NATO Decoded Badge -->
-            <div class="w-full text-center space-y-1">
-                <p id="micSubStatus" class="text-xs font-bold theme-muted-text min-h-[18px]">
-                    Tap mic & say postcode (NATO supported)
-                </p>
-                <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg theme-sub border text-[11px] theme-accent-text max-w-full truncate"></div>
+                <!-- Live Recognition Status & NATO Decoded Badge -->
+                <div class="w-full text-center space-y-1 px-2">
+                    <p id="micSubStatus" class="text-xs font-bold theme-muted-text leading-snug">
+                        Tap mic & say postcode (NATO supported)
+                    </p>
+                    <div id="decodedBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg theme-sub border text-[11px] theme-accent-text max-w-full truncate"></div>
+                </div>
             </div>
         </div>
-
-        <!-- Backup Manual Text Input -->
-        <form onsubmit="handleManualSubmit(event)" class="w-full flex items-center gap-2">
-            <input id="manualPostcodeInput" type="text" placeholder="Type e.g. 20 ST3 8XD or ST3 8XD" maxlength="32"
-                class="flex-1 theme-card border rounded-2xl px-3.5 py-2.5 text-sm font-bold uppercase placeholder-slate-500 focus:outline-none">
-            <button type="submit"
-                class="px-4 py-2.5 rounded-2xl theme-primary-btn text-sm font-extrabold active:scale-95 transition">
-                Calculate
-            </button>
-        </form>
     </main>
 
     <!-- ===================================================================== -->
@@ -418,24 +450,27 @@
             { maxMiles: 2.0, price: 1.50 },
             { maxMiles: 3.0, price: 2.00 },
             { maxMiles: 4.0, price: 3.00 },
-            { maxMiles: 5.0, price: 4.00 }
+            { maxMiles: 5.0, price: 5.00 }
         ];
         const DEFAULT_EXTRA_PER_MILE = 1.00;
         const DEFAULT_NO_HOUSE_BUFFER = 0.1;
 
         function loadStoredTiers() {
             try {
-                const raw = JSON.parse(localStorage.getItem('mp_tiers_v3'));
+                const raw = JSON.parse(localStorage.getItem('mp_tiers_v4'));
                 if (Array.isArray(raw) && raw.length > 0) return raw;
             } catch (e) {}
             return DEFAULT_TIERS.map(t => ({ ...t }));
         }
 
-        function loadNoHouseBuffer() {
-            const raw = localStorage.getItem('mp_no_house_buffer');
-            if (raw === null) return DEFAULT_NO_HOUSE_BUFFER;
-            const parsed = parseFloat(raw);
-            return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_NO_HOUSE_BUFFER;
+        function loadStoredExtra() {
+            const val = parseFloat(localStorage.getItem('mp_extra_per_mile'));
+            return Number.isFinite(val) ? val : DEFAULT_EXTRA_PER_MILE;
+        }
+
+        function loadStoredBuffer() {
+            const val = parseFloat(localStorage.getItem('mp_no_house_buffer'));
+            return Number.isFinite(val) && val >= 0 ? val : DEFAULT_NO_HOUSE_BUFFER;
         }
 
         let state = {
@@ -444,26 +479,26 @@
             shopStreet: localStorage.getItem('mp_shop_street') || '',
             shopLockedLabel: localStorage.getItem('mp_shop_locked_label') || '',
             shopCoords: JSON.parse(localStorage.getItem('mp_shop_coords') || 'null'),
+            shopPanelCollapsed: localStorage.getItem('mp_shop_collapsed') !== null
+                ? localStorage.getItem('mp_shop_collapsed') === 'true'
+                : Boolean(localStorage.getItem('mp_shop_coords') || localStorage.getItem('mp_use_gps') === 'true'),
             useGps: localStorage.getItem('mp_use_gps') === 'true',
             handsFreeMode: localStorage.getItem('mp_hands_free') === 'true',
             speakEnabled: localStorage.getItem('mp_speak_enabled') !== 'false',
             tiers: loadStoredTiers(),
-            extraPerMile: parseFloat(localStorage.getItem('mp_extra_per_mile')) || DEFAULT_EXTRA_PER_MILE,
-            noHouseBuffer: loadNoHouseBuffer(),
+            extraPerMile: loadStoredExtra(),
+            noHouseBuffer: loadStoredBuffer(),
             history: JSON.parse(localStorage.getItem('mp_history') || '[]'),
             isListening: false,
-            shouldKeepListening: false,
-            isSpeaking: false,
-            isProcessing: false
+            isProcessing: false,
+            wakeLock: null
         };
 
         let recognition = null;
-        let wakeLock = null;
         let restartTimer = null;
-        let lastSearchCandidates = [];
 
         // =====================================================================
-        // 2. INITIALIZATION, THEME & SCREEN WAKE LOCK
+        // 2. INITIALIZATION & THEME APPLICATION
         // =====================================================================
         function applyTheme(themeName) {
             document.documentElement.setAttribute('data-theme', themeName);
@@ -478,6 +513,7 @@
             document.getElementById('shopHouseInput').value = state.shopHouse;
             document.getElementById('shopStreetInput').value = state.shopStreet;
             updateLockedShopBadge();
+            updateShopPanelCollapseUI();
             updateGpsButtonUI();
             updateVoiceButtonUI();
             updateHandsFreeToggleUI();
@@ -489,173 +525,193 @@
             }
         });
 
-        // Re-acquire screen wake lock if tab becomes visible again during Hands-Free shift
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && state.handsFreeMode && state.shouldKeepListening) {
+            if (document.visibilityState === 'visible' && state.handsFreeMode && state.isListening) {
                 requestScreenWakeLock();
             }
         });
 
+        // =====================================================================
+        // 3. SCREEN WAKE LOCK & HANDS-FREE CODE WORD MODE ("SEARCH" / "LOOK")
+        // =====================================================================
         async function requestScreenWakeLock() {
             const dot = document.getElementById('wakeLockDot');
-            if (!('wakeLock' in navigator)) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-                return;
-            }
-            try {
-                if (!wakeLock) {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                    wakeLock.addEventListener('release', () => {
-                        wakeLock = null;
+            if ('wakeLock' in navigator) {
+                try {
+                    state.wakeLock = await navigator.wakeLock.request('screen');
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0';
+                    state.wakeLock.addEventListener('release', () => {
                         dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
                     });
+                } catch (err) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
                 }
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0';
-            } catch (e) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
             }
         }
 
-        async function releaseScreenWakeLock() {
+        function releaseScreenWakeLock() {
             const dot = document.getElementById('wakeLockDot');
-            if (wakeLock) {
-                try {
-                    await wakeLock.release();
-                } catch (e) {}
-                wakeLock = null;
+            if (state.wakeLock) {
+                try { state.wakeLock.release(); } catch (e) {}
+                state.wakeLock = null;
             }
             dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0';
         }
 
-        // =====================================================================
-        // 3. BANNERS & UI HELPERS
-        // =====================================================================
-        function showBanner(msg, type = 'error') {
-            const banner = document.getElementById('statusBanner');
-            const text = document.getElementById('statusBannerText');
-            banner.className = 'rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between border';
-            
-            if (type === 'error') {
-                banner.classList.add('bg-red-950/90', 'border-red-500/60', 'text-red-200');
-            } else if (type === 'warn') {
-                banner.classList.add('bg-amber-950/90', 'border-amber-500/60', 'text-amber-200');
+        function toggleHandsFreeMode() {
+            state.handsFreeMode = !state.handsFreeMode;
+            localStorage.setItem('mp_hands_free', state.handsFreeMode);
+            updateHandsFreeToggleUI();
+
+            if (state.handsFreeMode) {
+                showBanner('Hands-Free ON: Tap mic once, then say "Search..." or "Look..."', 'info');
+                if (!state.isListening && recognition) {
+                    startListening();
+                } else {
+                    requestScreenWakeLock();
+                    setMicUIState(state.isListening ? 'listening' : 'idle');
+                }
             } else {
-                banner.classList.add('bg-emerald-950/90', 'border-emerald-500/60', 'text-emerald-200');
+                releaseScreenWakeLock();
+                clearTimeout(restartTimer);
+                if (state.isListening && recognition) {
+                    try { recognition.stop(); } catch (e) {}
+                }
+                setMicUIState('idle');
+                hideBanner();
             }
-            text.textContent = msg;
         }
 
-        function hideBanner() {
-            document.getElementById('statusBanner').classList.add('hidden');
+        function updateHandsFreeToggleUI() {
+            const btn = document.getElementById('handsFreeToggleBtn');
+            const knob = document.getElementById('handsFreeToggleKnob');
+            btn.setAttribute('aria-checked', state.handsFreeMode ? 'true' : 'false');
+            if (state.handsFreeMode) {
+                btn.style.backgroundColor = 'var(--accent-btn)';
+                knob.classList.remove('translate-x-0');
+                knob.classList.add('translate-x-5');
+            } else {
+                btn.style.backgroundColor = '#334155';
+                knob.classList.remove('translate-x-5');
+                knob.classList.add('translate-x-0');
+            }
+        }
+
+        function extractCodeWordCommand(rawTranscript) {
+            const cleaned = rawTranscript.trim();
+            const match = cleaned.match(/\b(?:search|look)\b[\s,.:;-]*(.+)$/i);
+            if (!match || !match[1]) return null;
+            return match[1].trim();
         }
 
         // =====================================================================
-        // 4. SHOP / STARTING LOCATION SEARCH & LOCK (NOMINATIM)
+        // 4. COLLAPSIBLE SHOP / STARTING LOCATION SEARCH & LOCK (NOMINATIM)
         // =====================================================================
+        function toggleShopPanel(forceState) {
+            state.shopPanelCollapsed = typeof forceState === 'boolean' ? forceState : !state.shopPanelCollapsed;
+            localStorage.setItem('mp_shop_collapsed', state.shopPanelCollapsed);
+            updateShopPanelCollapseUI();
+        }
+
+        function updateShopPanelCollapseUI() {
+            const body = document.getElementById('shopPanelBody');
+            const label = document.getElementById('shopCollapseBtnLabel');
+            const chevron = document.getElementById('shopChevronIcon');
+
+            if (state.shopPanelCollapsed) {
+                body.classList.add('hidden');
+                label.textContent = 'Edit';
+                chevron.classList.remove('rotate-180');
+            } else {
+                body.classList.remove('hidden');
+                label.textContent = 'Hide';
+                chevron.classList.add('rotate-180');
+            }
+        }
+
         function updateLockedShopBadge() {
             const textEl = document.getElementById('lockedShopText');
             if (state.useGps) {
-                textEl.textContent = 'Using Live Phone GPS';
+                textEl.textContent = 'Live Phone GPS';
             } else if (state.shopLockedLabel && state.shopCoords) {
-                textEl.textContent = `Locked: ${state.shopLockedLabel}`;
+                textEl.textContent = state.shopLockedLabel;
             } else {
-                textEl.textContent = 'Enter shop details & tap Search';
+                textEl.textContent = 'Tap Edit to set shop address';
             }
         }
 
         async function handleShopSearchSubmit(e) {
             e.preventDefault();
-            const house = document.getElementById('shopHouseInput').value.trim();
-            const street = document.getElementById('shopStreetInput').value.trim();
-            const resultsBox = document.getElementById('shopSearchResults');
+            const houseVal = document.getElementById('shopHouseInput').value.trim();
+            const streetVal = document.getElementById('shopStreetInput').value.trim();
+            const combined = [houseVal, streetVal].filter(Boolean).join(', ');
 
-            if (!house && !street) {
-                showBanner('Enter your Shop Name/Number or Postcode first.', 'warn');
+            if (!combined) {
+                showBanner('Enter your shop house number/name or postcode first.', 'error');
                 return;
             }
 
             const btn = document.getElementById('shopSearchBtn');
-            btn.textContent = '...';
+            const resultsBox = document.getElementById('shopSearchResults');
+            btn.textContent = 'Searching...';
             btn.disabled = true;
-            resultsBox.classList.add('hidden');
 
             try {
-                const combinedQuery = [house, street].filter(Boolean).join(', ');
-                const candidates = await searchNominatimUK(combinedQuery, 5);
-
-                let finalCandidates = candidates;
-                if (finalCandidates.length === 0 && street) {
-                    finalCandidates = await searchNominatimUK(street, 5);
+                let candidates = await searchNominatimUK(combined);
+                if (candidates.length === 0 && streetVal && houseVal) {
+                    candidates = await searchNominatimUK(streetVal);
                 }
 
-                if (finalCandidates.length === 0) {
-                    throw new Error(`No UK address found for "${combinedQuery}". Try adding a UK postcode.`);
+                if (candidates.length === 0) {
+                    showBanner('Shop address not found. Try adding your street or postcode.', 'error');
+                    resultsBox.classList.add('hidden');
+                    return;
                 }
 
-                lastSearchCandidates = finalCandidates;
-                renderShopSearchDropdown(finalCandidates, house);
+                resultsBox.innerHTML = candidates.slice(0, 4).map((item, idx) => {
+                    const shortLabel = formatNominatimShortLabel(item, houseVal);
+                    const safeData = encodeURIComponent(JSON.stringify({
+                        lat: parseFloat(item.lat),
+                        lng: parseFloat(item.lon),
+                        label: shortLabel
+                    }));
+                    return `
+                        <button type="button" onclick="selectShopCandidate('${safeData}')"
+                            class="w-full text-left px-3 py-2.5 hover:bg-slate-800/70 transition flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate">${shortLabel}</div>
+                                <div class="text-[10px] theme-muted-text truncate">${item.display_name}</div>
+                            </div>
+                            <span class="shrink-0 text-[10px] font-extrabold theme-accent-text px-2 py-0.5 rounded theme-badge border">
+                                ${idx === 0 ? 'Select' : 'Use'}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+                resultsBox.classList.remove('hidden');
             } catch (err) {
-                showBanner(err.message, 'error');
+                showBanner('Search failed. Check your internet connection.', 'error');
             } finally {
-                btn.textContent = 'Search';
+                btn.textContent = 'Search & Lock Shop Location';
                 btn.disabled = false;
             }
         }
 
-        async function searchNominatimUK(query, limit = 5) {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gb&limit=${limit}&q=${encodeURIComponent(query)}`;
-            const res = await fetch(url, {
-                headers: { 'Accept-Language': 'en-GB' }
-            });
-            if (!res.ok) return [];
-            const data = await res.json();
-            return Array.isArray(data) ? data : [];
+        function formatNominatimShortLabel(item, customHousePrefix) {
+            const addr = item.address || {};
+            const housePart = customHousePrefix || addr.house_number || addr.amenity || addr.shop || '';
+            const road = addr.road || addr.suburb || addr.town || addr.city || '';
+            const postcode = addr.postcode || '';
+            const parts = [housePart, road, postcode].filter(Boolean);
+            return parts.length > 0 ? parts.join(', ') : item.display_name.split(',').slice(0, 3).join(',');
         }
 
-        function renderShopSearchDropdown(candidates, customHousePrefix) {
-            const box = document.getElementById('shopSearchResults');
-            box.innerHTML = candidates.map((item, idx) => {
-                const parts = item.display_name.split(',').map(s => s.trim());
-                const primary = parts.slice(0, 2).join(', ');
-                const secondary = parts.slice(2, 5).join(', ');
-                return `
-                    <button type="button" onclick="selectShopCandidate(${idx})"
-                        class="w-full text-left px-3 py-2.5 hover:opacity-90 transition flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold truncate">${customHousePrefix ? customHousePrefix + ' · ' : ''}${primary}</p>
-                            <p class="text-[10px] theme-muted-text truncate">${secondary}</p>
-                        </div>
-                        <span class="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md theme-primary-btn mt-0.5">Select</span>
-                    </button>
-                `;
-            }).join('') + `
-                <button type="button" onclick="document.getElementById('shopSearchResults').classList.add('hidden')"
-                    class="w-full py-1.5 text-center text-[11px] font-bold theme-muted-text">
-                    Close Search Results
-                </button>
-            `;
-            box.classList.remove('hidden');
-        }
-
-        function selectShopCandidate(index) {
-            const chosen = lastSearchCandidates[index];
-            if (!chosen) return;
-
-            const house = document.getElementById('shopHouseInput').value.trim();
-            const street = document.getElementById('shopStreetInput').value.trim();
-            const shortGeo = chosen.display_name.split(',').slice(0, 3).map(s => s.trim()).join(', ');
-
-            const displayLabel = house && !shortGeo.toLowerCase().startsWith(house.toLowerCase())
-                ? `${house}, ${shortGeo}`
-                : shortGeo;
-
-            state.shopHouse = house;
-            state.shopStreet = street;
-            state.shopLockedLabel = displayLabel;
-            state.shopCoords = {
-                lat: parseFloat(chosen.lat),
-                lon: parseFloat(chosen.lon)
-            };
+        function selectShopCandidate(encodedData) {
+            const data = JSON.parse(decodeURIComponent(encodedData));
+            state.shopHouse = document.getElementById('shopHouseInput').value.trim();
+            state.shopStreet = document.getElementById('shopStreetInput').value.trim();
+            state.shopLockedLabel = data.label;
+            state.shopCoords = { lat: data.lat, lng: data.lng, label: data.label };
             state.useGps = false;
 
             localStorage.setItem('mp_shop_house', state.shopHouse);
@@ -667,6 +723,7 @@
             document.getElementById('shopSearchResults').classList.add('hidden');
             updateGpsButtonUI();
             updateLockedShopBadge();
+            toggleShopPanel(true);
             showBanner('Shop starting location locked!', 'success');
             setTimeout(hideBanner, 2200);
         }
@@ -677,6 +734,7 @@
             updateGpsButtonUI();
             updateLockedShopBadge();
             if (state.useGps) {
+                toggleShopPanel(true);
                 fetchCurrentGps(false);
             } else {
                 hideBanner();
@@ -686,55 +744,38 @@
         function updateGpsButtonUI() {
             const btn = document.getElementById('gpsToggleBtn');
             const label = document.getElementById('gpsBtnText');
-            const houseInput = document.getElementById('shopHouseInput');
-            const streetInput = document.getElementById('shopStreetInput');
-            const searchBtn = document.getElementById('shopSearchBtn');
-
             if (state.useGps) {
-                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg theme-primary-btn text-[11px] font-bold active:scale-95 transition';
+                btn.classList.add('theme-badge');
                 label.textContent = 'GPS Active';
-                houseInput.disabled = true;
-                streetInput.disabled = true;
-                searchBtn.disabled = true;
-                houseInput.classList.add('opacity-40');
-                streetInput.classList.add('opacity-40');
-                searchBtn.classList.add('opacity-40');
             } else {
-                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-lg theme-sub border text-[11px] font-bold theme-muted-text active:scale-95 transition';
+                btn.classList.remove('theme-badge');
                 label.textContent = 'Use GPS';
-                houseInput.disabled = false;
-                streetInput.disabled = false;
-                searchBtn.disabled = false;
-                houseInput.classList.remove('opacity-40');
-                streetInput.classList.remove('opacity-40');
-                searchBtn.classList.remove('opacity-40');
             }
         }
 
         function fetchCurrentGps(silent = false) {
             return new Promise((resolve, reject) => {
                 if (!navigator.geolocation) {
-                    const msg = 'GPS not supported on this device.';
-                    if (!silent) showBanner(msg, 'error');
-                    return reject(new Error(msg));
+                    if (!silent) showBanner('GPS is not supported on this device.', 'error');
+                    return reject(new Error('No geolocation'));
                 }
-                if (!silent) showBanner('Acquiring GPS fix...', 'warn');
+                if (!silent) showBanner('Getting current GPS location...', 'info');
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
-                        const coords = {
+                        state.shopCoords = {
                             lat: pos.coords.latitude,
-                            lon: pos.coords.longitude
+                            lng: pos.coords.longitude,
+                            label: 'Current GPS'
                         };
                         if (!silent) {
                             showBanner('GPS location locked.', 'success');
-                            setTimeout(hideBanner, 2000);
+                            setTimeout(hideBanner, 2200);
                         }
-                        resolve(coords);
+                        resolve(state.shopCoords);
                     },
-                    () => {
-                        const msg = 'GPS permission denied or unavailable. Lock your shop address instead.';
-                        showBanner(msg, 'error');
-                        reject(new Error(msg));
+                    (err) => {
+                        if (!silent) showBanner('GPS permission denied. Please enter your shop address instead.', 'error');
+                        reject(err);
                     },
                     { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
                 );
@@ -742,189 +783,323 @@
         }
 
         // =====================================================================
-        // 5. HANDS-FREE CODE WORD ("SEARCH" / "LOOK") & SPEECH RECOGNITION
+        // 5. NATO PHONETIC & SPOKEN NUMBER DECODER + HOUSE NUMBER PARSER
         // =====================================================================
-        function toggleHandsFreeMode() {
-            state.handsFreeMode = !state.handsFreeMode;
-            localStorage.setItem('mp_hands_free', state.handsFreeMode);
-            updateHandsFreeToggleUI();
+        const NATO_MAP = {
+            'alpha': 'A', 'alfa': 'A',
+            'bravo': 'B',
+            'charlie': 'C',
+            'delta': 'D',
+            'echo': 'E',
+            'foxtrot': 'F',
+            'golf': 'G',
+            'hotel': 'H',
+            'india': 'I',
+            'juliet': 'J', 'juliett': 'J',
+            'kilo': 'K',
+            'lima': 'L',
+            'mike': 'M',
+            'november': 'N',
+            'oscar': 'O',
+            'papa': 'P',
+            'quebec': 'Q',
+            'romeo': 'R',
+            'sierra': 'S',
+            'tango': 'T',
+            'uniform': 'U',
+            'victor': 'V',
+            'whiskey': 'W', 'whisky': 'W',
+            'xray': 'X', 'x-ray': 'X',
+            'yankee': 'Y',
+            'zulu': 'Z'
+        };
 
-            if (state.handsFreeMode) {
-                requestScreenWakeLock();
-                if (!state.isListening) {
-                    startListeningSession();
+        const DIGIT_WORDS = {
+            'zero': '0', 'oh': '0', 'nought': '0', 'naught': '0',
+            'one': '1', 'won': '1',
+            'two': '2', 'to': '2', 'too': '2',
+            'three': '3', 'tree': '3',
+            'four': '4', 'for': '4', 'fower': '4',
+            'five': '5', 'fife': '5',
+            'six': '6',
+            'seven': '7',
+            'eight': '8', 'ate': '8',
+            'nine': '9', 'niner': '9'
+        };
+
+        const TEENS_AND_TENS = {
+            'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14,
+            'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
+            'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
+            'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90
+        };
+
+        function decodeNatoAndNumbers(rawText) {
+            let text = rawText.toLowerCase()
+                .replace(/x[\s-]+ray/g, 'xray')
+                .replace(/\b(?:number|house|flat|unit|door|no\.?)\b/g, ' ')
+                .replace(/[^a-z0-9\s]/g, ' ');
+
+            const rawTokens = text.split(/\s+/).filter(Boolean);
+            const normalizedTokens = [];
+            let usedNato = false;
+
+            for (let i = 0; i < rawTokens.length; i++) {
+                const tok = rawTokens[i];
+
+                if (NATO_MAP[tok]) {
+                    normalizedTokens.push(NATO_MAP[tok]);
+                    usedNato = true;
+                    continue;
+                }
+
+                if (tok === 'hundred' && normalizedTokens.length > 0 && /^\d+$/.test(normalizedTokens[normalizedTokens.length - 1])) {
+                    const prev = parseInt(normalizedTokens.pop(), 10);
+                    let total = prev * 100;
+                    if (i + 1 < rawTokens.length && TEENS_AND_TENS[rawTokens[i + 1]] !== undefined) {
+                        total += TEENS_AND_TENS[rawTokens[i + 1]];
+                        i++;
+                        if (TEENS_AND_TENS[rawTokens[i]] >= 20 && i + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[i + 1]] !== undefined) {
+                            total += parseInt(DIGIT_WORDS[rawTokens[i + 1]], 10);
+                            i++;
+                        }
+                    } else if (i + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[i + 1]] !== undefined) {
+                        total += parseInt(DIGIT_WORDS[rawTokens[i + 1]], 10);
+                        i++;
+                    }
+                    normalizedTokens.push(String(total));
+                    usedNato = true;
+                    continue;
+                }
+
+                if (TEENS_AND_TENS[tok] !== undefined) {
+                    let val = TEENS_AND_TENS[tok];
+                    if (val >= 20 && i + 1 < rawTokens.length && DIGIT_WORDS[rawTokens[i + 1]] !== undefined) {
+                        val += parseInt(DIGIT_WORDS[rawTokens[i + 1]], 10);
+                        i++;
+                    }
+                    normalizedTokens.push(String(val));
+                    usedNato = true;
+                    continue;
+                }
+
+                if (DIGIT_WORDS[tok] !== undefined) {
+                    normalizedTokens.push(DIGIT_WORDS[tok]);
+                    usedNato = true;
+                    continue;
+                }
+
+                normalizedTokens.push(tok.toUpperCase());
+            }
+
+            let compact = '';
+            for (let i = 0; i < normalizedTokens.length; i++) {
+                const cur = normalizedTokens[i];
+                const prev = i > 0 ? normalizedTokens[i - 1] : '';
+                if (/^[A-Z0-9]$/.test(cur) && /^[A-Z0-9]$/.test(prev)) {
+                    compact += cur;
                 } else {
-                    setMicUIState('listening');
+                    compact += (compact ? ' ' : '') + cur;
                 }
-            } else {
-                state.shouldKeepListening = false;
-                clearTimeout(restartTimer);
-                releaseScreenWakeLock();
-                if (state.isListening && recognition) {
-                    try { recognition.abort(); } catch (e) {}
-                }
-                setMicUIState('idle');
             }
+
+            return { decodedText: compact.trim(), usedNato };
         }
 
-        function updateHandsFreeToggleUI() {
-            const btn = document.getElementById('handsFreeToggleBtn');
-            const knob = document.getElementById('handsFreeToggleKnob');
-            btn.setAttribute('aria-checked', state.handsFreeMode ? 'true' : 'false');
+        function parseHouseAndPostcode(rawInput) {
+            const { decodedText, usedNato } = decodeNatoAndNumbers(rawInput);
+            const cleaned = decodedText.toUpperCase().replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            const pcRegex = /([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/;
 
-            if (state.handsFreeMode) {
-                btn.style.backgroundColor = 'var(--accent-btn)';
-                knob.classList.remove('translate-x-0');
-                knob.classList.add('translate-x-5');
-            } else {
-                btn.style.backgroundColor = '';
-                btn.classList.add('bg-slate-700');
-                knob.classList.add('translate-x-0');
-                knob.classList.remove('translate-x-5');
+            const spacedMatch = cleaned.match(pcRegex);
+            if (spacedMatch) {
+                const postcode = `${spacedMatch[1]} ${spacedMatch[2]}`;
+                const beforePc = cleaned.slice(0, spacedMatch.index).trim();
+                const houseNumber = extractLeadingHouseNumber(beforePc);
+                return { houseNumber, postcode, decodedText, usedNato };
             }
+
+            const squashed = cleaned.replace(/\s+/g, '');
+            const squashedMatch = squashed.match(pcRegex);
+            if (squashedMatch) {
+                const postcode = `${squashedMatch[1]} ${squashedMatch[2]}`;
+                const prefix = squashed.slice(0, squashedMatch.index).trim();
+                const houseNumber = extractLeadingHouseNumber(prefix);
+                return { houseNumber, postcode, decodedText, usedNato };
+            }
+
+            return null;
         }
 
+        function extractLeadingHouseNumber(prefixText) {
+            if (!prefixText) return '';
+            const numMatch = prefixText.match(/\b(\d{1,4}[A-Z]?)\b/);
+            return numMatch ? numMatch[1] : '';
+        }
+
+        // =====================================================================
+        // 6. SPEECH RECOGNITION (WEB SPEECH API)
+        // =====================================================================
         function initSpeechRecognition() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
-                document.getElementById('micSubStatus').textContent = 'Voice not supported here — use text box below';
+                document.getElementById('micSubStatus').textContent = 'Voice unavailable in this browser — type postcode above';
+                document.getElementById('micButton').classList.add('opacity-50');
                 return;
             }
 
             recognition = new SpeechRecognition();
             recognition.lang = 'en-GB';
-            recognition.interimResults = true;
-            recognition.maxAlternatives = 1;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 3;
             recognition.continuous = false;
 
             recognition.onstart = () => {
                 state.isListening = true;
+                if (state.handsFreeMode) requestScreenWakeLock();
                 setMicUIState('listening');
             };
 
             recognition.onresult = (event) => {
-                let transcript = '';
-                let isFinal = false;
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    transcript += event.results[i][0].transcript;
-                    if (event.results[i].isFinal) isFinal = true;
+                clearTimeout(restartTimer);
+                const result = event.results[event.results.length - 1];
+                const alternatives = [];
+                for (let i = 0; i < result.length; i++) {
+                    alternatives.push(result[i].transcript);
                 }
-
-                const cleanTranscript = transcript.trim();
-                if (!cleanTranscript) return;
+                const bestTranscript = alternatives[0];
 
                 if (state.handsFreeMode) {
-                    const triggerMatch = cleanTranscript.match(/\b(search|look)\b\s*(.*)$/i);
-                    if (!triggerMatch) {
-                        document.getElementById('micSubStatus').textContent = `Ignored noise: "${cleanTranscript}"`;
+                    let matchedCommand = null;
+                    for (const alt of alternatives) {
+                        const cmd = extractCodeWordCommand(alt);
+                        if (cmd) {
+                            matchedCommand = cmd;
+                            break;
+                        }
+                    }
+
+                    if (!matchedCommand) {
+                        document.getElementById('micSubStatus').textContent = `Ignored: "${bestTranscript}" (say "Search" or "Look")`;
                         return;
                     }
 
-                    const payloadAfterTrigger = (triggerMatch[2] || '').trim();
-                    const previewDecoded = decodeNatoAndNumbers(payloadAfterTrigger);
-                    document.getElementById('micSubStatus').textContent = `Code "${triggerMatch[1]}": "${previewDecoded || '...'}"`;
-
-                    if (isFinal && payloadAfterTrigger) {
-                        processDestinationQuery(payloadAfterTrigger, cleanTranscript);
+                    let chosenPayload = matchedCommand;
+                    for (const alt of alternatives) {
+                        const cmd = extractCodeWordCommand(alt);
+                        if (cmd && parseHouseAndPostcode(cmd)) {
+                            chosenPayload = cmd;
+                            break;
+                        }
                     }
-                } else {
-                    const optionalStrip = cleanTranscript.replace(/^.*?\b(search|look)\b\s*/i, '').trim() || cleanTranscript;
-                    const previewDecoded = decodeNatoAndNumbers(optionalStrip);
-                    document.getElementById('micSubStatus').textContent = `Heard: "${previewDecoded}"`;
 
-                    if (isFinal) {
-                        processDestinationQuery(optionalStrip, cleanTranscript);
-                    }
-                }
-            };
-
-            recognition.onerror = (event) => {
-                state.isListening = false;
-                if (event.error === 'aborted') return;
-
-                if (event.error === 'not-allowed') {
-                    state.shouldKeepListening = false;
-                    setMicUIState('idle');
-                    showBanner('Microphone permission blocked. Allow mic in Chrome site settings.', 'error');
+                    document.getElementById('micSubStatus').textContent = `Command: "${chosenPayload}"`;
+                    processDestinationQuery(chosenPayload, chosenPayload, true);
                     return;
                 }
 
-                if (!state.handsFreeMode) {
-                    setMicUIState('idle');
-                    if (event.error === 'no-speech') {
-                        document.getElementById('micSubStatus').textContent = 'No speech heard — tap mic to retry';
-                    } else {
-                        document.getElementById('micSubStatus').textContent = `Mic paused (${event.error}) — tap to retry`;
+                let chosenTranscript = bestTranscript;
+                for (const alt of alternatives) {
+                    if (parseHouseAndPostcode(alt)) {
+                        chosenTranscript = alt;
+                        break;
                     }
+                }
+
+                document.getElementById('micSubStatus').textContent = `Heard: "${chosenTranscript}"`;
+                processDestinationQuery(chosenTranscript, chosenTranscript, false);
+            };
+
+            recognition.onerror = (event) => {
+                if (state.handsFreeMode && !state.isProcessing) {
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        state.handsFreeMode = false;
+                        state.isListening = false;
+                        updateHandsFreeToggleUI();
+                        releaseScreenWakeLock();
+                        setMicUIState('idle');
+                        showBanner('Microphone access blocked. Tap the lock icon in Chrome to allow mic.', 'error');
+                    }
+                    return;
+                }
+
+                state.isListening = false;
+                setMicUIState('idle');
+                if (event.error === 'no-speech') {
+                    showBanner('No voice detected. Tap mic and speak into earphones.', 'info');
+                } else if (event.error === 'not-allowed') {
+                    showBanner('Microphone access blocked. Tap the lock icon in Chrome to allow mic.', 'error');
+                } else if (event.error !== 'aborted') {
+                    showBanner(`Voice error (${event.error}). Try again or type above.`, 'error');
                 }
             };
 
             recognition.onend = () => {
-                state.isListening = false;
-                if (state.handsFreeMode && state.shouldKeepListening && !state.isSpeaking && !state.isProcessing) {
+                if (state.handsFreeMode && !state.isProcessing) {
                     clearTimeout(restartTimer);
                     restartTimer = setTimeout(() => {
-                        if (state.handsFreeMode && state.shouldKeepListening && !state.isSpeaking && !state.isProcessing && !state.isListening) {
+                        if (state.handsFreeMode && !state.isProcessing) {
                             try {
                                 recognition.start();
                             } catch (e) {}
                         }
                     }, 220);
-                } else if (!state.handsFreeMode) {
-                    setMicUIState('idle');
+                    return;
                 }
+                state.isListening = false;
+                setMicUIState('idle');
             };
         }
 
-        function startListeningSession() {
+        function startListening() {
             if (!recognition) {
-                showBanner('Speech recognition unavailable. Use Google Chrome on Android.', 'error');
+                showBanner('Speech recognition not supported here. Use the postcode box above.', 'error');
                 return;
             }
-            if ('speechSynthesis' in window) {
+            if (window.speechSynthesis) {
                 window.speechSynthesis.cancel();
-                state.isSpeaking = false;
             }
             hideBanner();
-            if (state.handsFreeMode) {
-                state.shouldKeepListening = true;
-                requestScreenWakeLock();
-            }
+            document.getElementById('decodedBadge').classList.add('hidden');
             try {
                 recognition.start();
             } catch (e) {
-                try { recognition.abort(); } catch (err) {}
-                setTimeout(() => {
-                    try { recognition.start(); } catch (err) {}
-                }, 180);
+                try { recognition.stop(); } catch (err) {}
             }
         }
 
         function handleMicButtonTap() {
             if (!recognition) {
-                showBanner('Voice recognition not supported here. Use Chrome on Android.', 'error');
+                showBanner('Speech recognition not supported here. Use the postcode box above.', 'error');
                 return;
             }
 
             if (state.handsFreeMode) {
-                if (state.shouldKeepListening || state.isListening) {
-                    state.shouldKeepListening = false;
-                    clearTimeout(restartTimer);
-                    releaseScreenWakeLock();
-                    try { recognition.abort(); } catch (e) {}
-                    state.isListening = false;
-                    setMicUIState('idle');
-                } else {
-                    startListeningSession();
-                }
-            } else {
                 if (state.isListening) {
-                    try { recognition.abort(); } catch (e) {}
-                    setTimeout(startListeningSession, 150);
+                    state.handsFreeMode = false;
+                    state.isListening = false;
+                    localStorage.setItem('mp_hands_free', 'false');
+                    updateHandsFreeToggleUI();
+                    releaseScreenWakeLock();
+                    clearTimeout(restartTimer);
+                    try { recognition.stop(); } catch (e) {}
+                    setMicUIState('idle');
+                    showBanner('Hands-Free Mode paused.', 'info');
+                    setTimeout(hideBanner, 1800);
                 } else {
-                    startListeningSession();
+                    startListening();
                 }
+                return;
             }
+
+            if (state.isListening) {
+                try { recognition.stop(); } catch (e) {}
+                state.isListening = false;
+                setMicUIState('idle');
+                return;
+            }
+
+            startListening();
         }
 
         function setMicUIState(mode) {
@@ -935,28 +1110,34 @@
             if (mode === 'listening') {
                 pulseRing.classList.remove('hidden');
                 if (state.handsFreeMode) {
-                    btnText.textContent = 'Hands-Free Active';
+                    btnText.textContent = 'Listening';
                     subStatus.textContent = 'Listening for "Search ..." or "Look ..."';
                 } else {
-                    btnText.textContent = 'Listening...';
+                    btnText.textContent = 'Listening';
                     subStatus.textContent = 'Say postcode now (e.g. "20 ST3 8XD")';
                 }
             } else if (mode === 'processing') {
-                btnText.textContent = 'Checking...';
+                btnText.textContent = 'Wait...';
                 pulseRing.classList.add('hidden');
             } else if (mode === 'speaking') {
-                btnText.textContent = 'Speaking...';
+                btnText.textContent = 'Speaking';
                 pulseRing.classList.add('hidden');
             } else {
                 pulseRing.classList.add('hidden');
                 if (state.handsFreeMode) {
-                    btnText.textContent = 'Start Shift Mic';
+                    btnText.textContent = 'Start Mic';
                     subStatus.textContent = 'Tap mic once to start Hands-Free Mode';
                 } else {
                     btnText.textContent = 'Tap to Speak';
                     subStatus.textContent = 'Tap mic & say postcode (NATO supported)';
                 }
             }
+        }
+
+        function clearManualInput() {
+            const input = document.getElementById('manualPostcodeInput');
+            input.value = '';
+            input.focus();
         }
 
         function handleManualSubmit(e) {
@@ -969,356 +1150,53 @@
         }
 
         // =====================================================================
-        // 6. FULL NATO PHONETIC + SPOKEN NUMBERS + HOUSE/POSTCODE DECODER
+        // 7. GEOCODING, DRIVING DISTANCE (OSRM) & TIER PRICING ENGINE
         // =====================================================================
-        const NATO_MAP = {
-            'ALPHA': 'A', 'ALFA': 'A',
-            'BRAVO': 'B',
-            'CHARLIE': 'C',
-            'DELTA': 'D',
-            'ECHO': 'E',
-            'FOXTROT': 'F',
-            'GOLF': 'G',
-            'HOTEL': 'H',
-            'INDIA': 'I',
-            'JULIET': 'J', 'JULIETT': 'J',
-            'KILO': 'K',
-            'LIMA': 'L',
-            'MIKE': 'M',
-            'NOVEMBER': 'N',
-            'OSCAR': 'O',
-            'PAPA': 'P',
-            'QUEBEC': 'Q',
-            'ROMEO': 'R',
-            'SIERRA': 'S',
-            'TANGO': 'T',
-            'UNIFORM': 'U',
-            'VICTOR': 'V',
-            'WHISKEY': 'W', 'WHISKY': 'W',
-            'X-RAY': 'X', 'XRAY': 'X',
-            'YANKEE': 'Y',
-            'ZULU': 'Z'
-        };
+        async function processDestinationQuery(rawText, originalSpokenText = '', fromHandsFree = false) {
+            const parsed = parseHouseAndPostcode(rawText);
+            const decodedBadge = document.getElementById('decodedBadge');
 
-        const ONES_WORDS = {
-            'ZERO': 0, 'OH': 0, 'NOUGHT': 0,
-            'ONE': 1, 'TWO': 2, 'THREE': 3, 'FOUR': 4, 'FIVE': 5,
-            'SIX': 6, 'SEVEN': 7, 'EIGHT': 8, 'NINE': 9, 'TEN': 10,
-            'ELEVEN': 11, 'TWELVE': 12, 'THIRTEEN': 13, 'FOURTEEN': 14,
-            'FIFTEEN': 15, 'SIXTEEN': 16, 'SEVENTEEN': 17, 'EIGHTEEN': 18, 'NINETEEN': 19
-        };
-
-        const TENS_WORDS = {
-            'TWENTY': 20, 'THIRTY': 30, 'FORTY': 40, 'FIFTY': 50,
-            'SIXTY': 60, 'SEVENTY': 70, 'EIGHTY': 80, 'NINETY': 90
-        };
-
-        function decodeNatoAndNumbers(rawText) {
-            if (!rawText) return '';
-
-            let cleaned = rawText
-                .toUpperCase()
-                .replace(/\bX[\s-]+RAY\b/g, 'X-RAY')
-                .replace(/[.,!?'"()]/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            const words = cleaned.split(' ');
-            const resultTokens = [];
-            let i = 0;
-
-            while (i < words.length) {
-                const w = words[i];
-
-                if (NATO_MAP[w]) {
-                    resultTokens.push(NATO_MAP[w]);
-                    i++;
-                    continue;
-                }
-
-                if (ONES_WORDS[w] !== undefined || TENS_WORDS[w] !== undefined) {
-                    let currentNum = 0;
-                    let consumed = false;
-
-                    if (ONES_WORDS[w] !== undefined && ONES_WORDS[w] >= 1 && ONES_WORDS[w] <= 9 && words[i + 1] === 'HUNDRED') {
-                        currentNum = ONES_WORDS[w] * 100;
-                        i += 2;
-                        if (words[i] === 'AND') i++;
-
-                        if (i < words.length && TENS_WORDS[words[i]] !== undefined) {
-                            currentNum += TENS_WORDS[words[i]];
-                            i++;
-                            if (i < words.length && ONES_WORDS[words[i]] !== undefined && ONES_WORDS[words[i]] >= 1 && ONES_WORDS[words[i]] <= 9) {
-                                currentNum += ONES_WORDS[words[i]];
-                                i++;
-                            }
-                        } else if (i < words.length && ONES_WORDS[words[i]] !== undefined) {
-                            currentNum += ONES_WORDS[words[i]];
-                            i++;
-                        }
-                        resultTokens.push(String(currentNum));
-                        consumed = true;
-                    } else if (TENS_WORDS[w] !== undefined) {
-                        currentNum = TENS_WORDS[w];
-                        i++;
-                        if (i < words.length && ONES_WORDS[words[i]] !== undefined && ONES_WORDS[words[i]] >= 1 && ONES_WORDS[words[i]] <= 9) {
-                            currentNum += ONES_WORDS[words[i]];
-                            i++;
-                        }
-                        resultTokens.push(String(currentNum));
-                        consumed = true;
-                    } else if (ONES_WORDS[w] !== undefined) {
-                        resultTokens.push(String(ONES_WORDS[w]));
-                        i++;
-                        consumed = true;
-                    }
-
-                    if (consumed) continue;
-                }
-
-                resultTokens.push(w);
-                i++;
-            }
-
-            return resultTokens.join(' ').trim();
-        }
-
-        function parseHouseAndPostcode(rawInput) {
-            if (!rawInput) return null;
-
-            const decoded = decodeNatoAndNumbers(rawInput);
-
-            const ukPostcodeRegex = /([A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2})\s*$/i;
-            const match = decoded.match(ukPostcodeRegex);
-
-            if (match) {
-                const rawPc = match[1].replace(/\s+/g, '').toUpperCase();
-                const formattedPc = rawPc.slice(0, -3) + ' ' + rawPc.slice(-3);
-
-                let prefix = decoded.slice(0, match.index).trim();
-                prefix = prefix
-                    .replace(/^(NUMBER|NO\.?|HOUSE|DOOR|TO|FOR)\s+/i, '')
-                    .replace(/[^A-Z0-9\s\-\/]/gi, '')
-                    .trim();
-
-                return {
-                    houseNumber: prefix || '',
-                    postcode: formattedPc,
-                    decodedText: decoded
-                };
-            }
-
-            const compact = decoded.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-            const compactFullMatch = compact.match(/^(\d+[A-Z]?)([A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/);
-            if (compactFullMatch) {
-                const rawPc = compactFullMatch[2];
-                return {
-                    houseNumber: compactFullMatch[1],
-                    postcode: rawPc.slice(0, -3) + ' ' + rawPc.slice(-3),
-                    decodedText: decoded
-                };
-            }
-
-            const compactPcOnly = compact.match(/^([A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2})$/);
-            if (compactPcOnly) {
-                const rawPc = compactPcOnly[1];
-                return {
-                    houseNumber: '',
-                    postcode: rawPc.slice(0, -3) + ' ' + rawPc.slice(-3),
-                    decodedText: decoded
-                };
-            }
-
-            return null;
-        }
-
-        // =====================================================================
-        // 7. GEOCODING, OSRM DRIVING DISTANCE & SHIFTED-THRESHOLD PRICING
-        // =====================================================================
-        async function geocodeDestination(houseNumber, formattedPostcode) {
-            if (houseNumber) {
-                try {
-                    const houseResults = await searchNominatimUK(`${houseNumber} ${formattedPostcode}`, 1);
-                    if (houseResults.length > 0) {
-                        return {
-                            lat: parseFloat(houseResults[0].lat),
-                            lon: parseFloat(houseResults[0].lon),
-                            postcode: formattedPostcode,
-                            exactHouse: true
-                        };
-                    }
-                } catch (e) {}
-            }
-
-            const pcResults = await searchNominatimUK(formattedPostcode, 1);
-            if (pcResults.length > 0) {
-                return {
-                    lat: parseFloat(pcResults[0].lat),
-                    lon: parseFloat(pcResults[0].lon),
-                    postcode: formattedPostcode,
-                    exactHouse: false
-                };
-            }
-
-            const stripped = formattedPostcode.replace(/\s+/g, '');
-            const pcRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(stripped)}`);
-            if (pcRes.ok) {
-                const pcData = await pcRes.json();
-                if (pcData.status === 200 && pcData.result) {
-                    return {
-                        lat: pcData.result.latitude,
-                        lon: pcData.result.longitude,
-                        postcode: pcData.result.postcode,
-                        exactHouse: false
-                    };
-                }
-            }
-
-            throw new Error(`Could not find UK postcode "${formattedPostcode}".`);
-        }
-
-        async function getDrivingDistanceMiles(origin, dest) {
-            try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 5500);
-
-                const url = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${dest.lon},${dest.lat}?overview=false`;
-                const res = await fetch(url, { signal: controller.signal });
-                clearTimeout(timeoutId);
-
-                if (!res.ok) throw new Error('Routing service busy');
-                const data = await res.json();
-
-                if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
-                    const meters = data.routes[0].distance;
-                    const miles = Math.round((meters / 1609.344) * 10) / 10;
-                    return { miles, isEstimated: false };
-                }
-                throw new Error('No driving route returned');
-            } catch (e) {
-                showBanner('Routing server slow — showing estimated road distance.', 'warn');
-                const R = 3958.8;
-                const dLat = (dest.lat - origin.lat) * Math.PI / 180;
-                const dLon = (dest.lon - origin.lon) * Math.PI / 180;
-                const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                          Math.cos(origin.lat * Math.PI / 180) * Math.cos(dest.lat * Math.PI / 180) *
-                          Math.sin(dLon / 2) * Math.sin(dLon / 2);
-                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-                const estMiles = Math.round((R * c * 1.25) * 10) / 10;
-                return { miles: estMiles, isEstimated: true };
-            }
-        }
-
-        function formatPound(val) {
-            return Number.isInteger(val) ? `£${val}` : `£${val.toFixed(2)}`;
-        }
-
-        function calculateDeliveryPrice(miles, hasHouseNumber) {
-            const sortedTiers = [...state.tiers].sort((a, b) => a.maxMiles - b.maxMiles);
-            const buffer = (!hasHouseNumber && state.noHouseBuffer > 0) ? state.noHouseBuffer : 0;
-
-            // Cleanly normalize 1-decimal miles to avoid floating-point rounding edge cases (e.g., 2.9 vs 2.9000000001)
-            const cleanMiles = Math.round(miles * 100) / 100;
-
-            let price = 0;
-            let tierDesc = '';
-            let matched = false;
-            let wasBumped = false;
-            let prevEffectiveMax = 0;
-            let prevRawMax = 0;
-
-            for (let idx = 0; idx < sortedTiers.length; idx++) {
-                const tier = sortedTiers[idx];
-                const rawMax = Math.round(Number(tier.maxMiles) * 100) / 100;
-                // When no house number is given, subtract the buffer (e.g., 0.1 mi) from each tier's max limit
-                // so 1.9–2.0 enters Tier 2, 2.9–3.0 enters Tier 3, 3.9–4.0 enters Tier 4, etc.
-                const effectiveMax = buffer > 0
-                    ? Math.max(0.1, Math.round((rawMax - buffer) * 100) / 100)
-                    : rawMax;
-
-                // Strictly `< effectiveMax` when buffer > 0 so exact 1.9, 2.9, 3.9, 4.9 (and 2.0, 3.0, 4.0, 5.0) enter the NEXT tier up
-                const fallsInThisTier = buffer > 0
-                    ? (cleanMiles < effectiveMax)
-                    : (cleanMiles <= rawMax);
-
-                if (fallsInThisTier) {
-                    price = Number(tier.price);
-                    matched = true;
-
-                    // Determine if this distance would have fallen into the previous tier without the buffer
-                    if (buffer > 0 && idx > 0 && cleanMiles <= prevRawMax) {
-                        wasBumped = true;
-                        const rangeStart = prevEffectiveMax.toFixed(1);
-                        const rangeEnd = effectiveMax.toFixed(1);
-                        tierDesc = `Tier: ${rangeStart} – ${rangeEnd} mi (Bumped +1 Tier)`;
-                    } else if (buffer > 0) {
-                        const rangeStart = prevEffectiveMax === 0 ? '0' : prevEffectiveMax.toFixed(1);
-                        const rangeEnd = effectiveMax.toFixed(1);
-                        tierDesc = `Tier: ${rangeStart} – ${rangeEnd} mi (No House #)`;
-                    } else {
-                        const rangeStart = prevRawMax === 0 ? '0' : (prevRawMax + 0.1).toFixed(1);
-                        tierDesc = `Tier: ${rangeStart} – ${rawMax.toFixed(1)} mi`;
-                    }
-                    break;
-                }
-
-                prevEffectiveMax = effectiveMax;
-                prevRawMax = rawMax;
-            }
-
-            if (!matched) {
-                const topTier = sortedTiers[sortedTiers.length - 1] || { maxMiles: 5.0, price: 4.00 };
-                const rawTopMax = Math.round(Number(topTier.maxMiles) * 100) / 100;
-                const effectiveTopMax = buffer > 0
-                    ? Math.max(0.1, Math.round((rawTopMax - buffer) * 100) / 100)
-                    : rawTopMax;
-
-                if (buffer > 0 && cleanMiles <= rawTopMax) {
-                    wasBumped = true;
-                }
-
-                const extraMiles = Math.max(1, Math.ceil(cleanMiles - effectiveTopMax));
-                price = Number(topTier.price) + (extraMiles * Number(state.extraPerMile));
-                tierDesc = wasBumped
-                    ? `Tier: ${effectiveTopMax.toFixed(1)}+ mi (Bumped Over Limit)`
-                    : `Over ${effectiveTopMax.toFixed(1)} mi (+${extraMiles} extra mi)`;
-            }
-
-            const priceFormatted = formatPound(price);
-            return { price, priceFormatted, tierDesc, wasBumped };
-        }
-
-        async function processDestinationQuery(rawPayload, originalSpokenText = '') {
-            if (state.isProcessing) return;
-            state.isProcessing = true;
-            hideBanner();
-
-            if (state.isListening && recognition) {
-                try { recognition.abort(); } catch (e) {}
-            }
-            setMicUIState('processing');
-
-            const parsed = parseHouseAndPostcode(rawPayload);
-            const badgeEl = document.getElementById('decodedBadge');
-
-            if (!parsed || !parsed.postcode) {
-                state.isProcessing = false;
-                badgeEl.classList.add('hidden');
-                showBanner(`Could not find a valid UK postcode in "${rawPayload}".`, 'error');
-                resumeAfterTurn();
+            if (!parsed) {
+                showBanner(`Could not find a valid UK postcode in "${originalSpokenText || rawText}".`, 'error');
+                speakText('Sorry, please repeat the postcode');
                 return;
             }
 
-            const { houseNumber, postcode } = parsed;
-            const hasHouseNumber = Boolean(houseNumber && houseNumber.trim().length > 0);
+            const { houseNumber, postcode, usedNato } = parsed;
+            const formattedTarget = houseNumber ? `${houseNumber} ${postcode}` : postcode;
 
-            const decodedSummary = `${hasHouseNumber ? 'No. ' + houseNumber + ' • ' : 'Postcode Only • '}${postcode}`;
-            badgeEl.textContent = `Heard: "${originalSpokenText || rawPayload}" → ${decodedSummary}`;
-            badgeEl.classList.remove('hidden');
+            if (usedNato) {
+                decodedBadge.innerHTML = `<span class="opacity-75 font-semibold">NATO →</span> <span class="font-black">${formattedTarget}</span>`;
+                decodedBadge.classList.remove('hidden');
+            } else {
+                decodedBadge.classList.add('hidden');
+            }
 
-            updateHouseBadge(houseNumber);
+            state.isProcessing = true;
+            if (state.handsFreeMode && state.isListening) {
+                clearTimeout(restartTimer);
+                try { recognition.stop(); } catch (e) {}
+            }
+
+            setMicUIState('processing');
+            hideBanner();
+
+            const houseBadgeEl = document.getElementById('displayHouseBadge');
+            if (houseNumber) {
+                houseBadgeEl.textContent = `No. ${houseNumber}`;
+                houseBadgeEl.classList.remove('hidden');
+            } else {
+                houseBadgeEl.classList.add('hidden');
+            }
+
             document.getElementById('displayPostcode').textContent = postcode;
-            document.getElementById('micSubStatus').textContent = `Calculating ${decodedSummary}...`;
+            document.getElementById('displayMiles').textContent = '...';
+            document.getElementById('displayPrice').textContent = '£...';
+            document.getElementById('displayTierLabel').textContent = houseNumber
+                ? `Locating No. ${houseNumber}, ${postcode}...`
+                : 'Calculating driving miles...';
+            document.getElementById('routeBadge').classList.add('hidden');
+            document.getElementById('bumpBadge').classList.add('hidden');
 
             try {
                 let originCoords = null;
@@ -1326,289 +1204,363 @@
                     originCoords = await fetchCurrentGps(true);
                 } else {
                     if (!state.shopCoords) {
-                        throw new Error('Lock your Shop Location at the top (or tap "Use GPS") first.');
+                        toggleShopPanel(false);
+                        throw new Error('Please tap Edit at the top, enter your shop address/postcode, and tap Search first.');
                     }
                     originCoords = state.shopCoords;
                 }
 
-                const destGeo = await geocodeDestination(houseNumber, postcode);
-                document.getElementById('displayPostcode').textContent = destGeo.postcode;
+                const destCoords = await lookupDestinationCoords(houseNumber, postcode);
+                const routeResult = await getDrivingMiles(originCoords, destCoords);
+                const pricing = calculateDeliveryPrice(routeResult.miles, Boolean(houseNumber));
 
-                const routeResult = await getDrivingDistanceMiles(originCoords, destGeo);
+                document.getElementById('displayMiles').textContent = routeResult.miles.toFixed(1);
+                document.getElementById('displayPrice').textContent = pricing.priceFormatted;
+                document.getElementById('displayTierLabel').textContent = pricing.tierDesc;
 
-                const pricing = calculateDeliveryPrice(routeResult.miles, hasHouseNumber);
+                const bumpBadge = document.getElementById('bumpBadge');
+                if (pricing.wasBumped) {
+                    bumpBadge.classList.remove('hidden');
+                } else {
+                    bumpBadge.classList.add('hidden');
+                }
 
-                updateResultDisplay(houseNumber, destGeo.postcode, routeResult.miles, routeResult.isEstimated, pricing);
+                const badge = document.getElementById('routeBadge');
+                badge.textContent = routeResult.isRoadRoute
+                    ? (destCoords.houseMatched ? 'Door-to-Door' : 'Road Route')
+                    : 'Est. Road';
+                badge.classList.remove('hidden');
 
-                addToHistory({
+                addHistoryItem({
                     houseNumber,
-                    postcode: destGeo.postcode,
-                    miles: routeResult.miles,
+                    postcode,
+                    miles: routeResult.miles.toFixed(1),
                     price: pricing.priceFormatted,
                     wasBumped: pricing.wasBumped,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 });
 
-                state.isProcessing = false;
-                speakResultAndResume(houseNumber, destGeo.postcode, routeResult.miles, pricing);
+                const spokenPostcode = postcode.split('').join(' ');
+                const spokenHouse = houseNumber ? `Number ${houseNumber}, ` : '';
+                const spokenBump = pricing.wasBumped ? ', bumped up a tier' : '';
+                const spokenPhrase = `${spokenHouse}${spokenPostcode}. ${routeResult.miles.toFixed(1)} miles. ${formatSpokenPrice(pricing.price)}${spokenBump}`;
+                speakText(spokenPhrase);
 
             } catch (err) {
+                document.getElementById('displayMiles').textContent = '--';
+                document.getElementById('displayPrice').textContent = '£--';
+                document.getElementById('displayTierLabel').textContent = 'Lookup failed';
+                showBanner(err.message || 'Could not calculate distance for that postcode.', 'error');
+                speakText('Postcode not found');
+            } finally {
                 state.isProcessing = false;
-                showBanner(err.message, 'error');
-                speakTextAndResume('Sorry, postcode not found.');
+                if (state.handsFreeMode && fromHandsFree) {
+                    setTimeout(() => {
+                        if (state.handsFreeMode && !state.isProcessing) {
+                            startListening();
+                        }
+                    }, 900);
+                } else {
+                    setMicUIState('idle');
+                }
             }
         }
 
-        function updateHouseBadge(houseNumber) {
-            const badge = document.getElementById('displayHouseBadge');
+        async function searchNominatimUK(query) {
+            const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=gb&limit=5&q=${encodeURIComponent(query)}`;
+            const res = await fetch(url, {
+                headers: { 'Accept-Language': 'en-GB' }
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
+        async function lookupDestinationCoords(houseNumber, postcode) {
+            const cleanPc = postcode.replace(/\s+/g, '');
+
             if (houseNumber) {
-                badge.textContent = `No. ${houseNumber}`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
+                try {
+                    const exactMatches = await searchNominatimUK(`${houseNumber} ${postcode}`);
+                    if (exactMatches.length > 0 && exactMatches[0].lat && exactMatches[0].lon) {
+                        return {
+                            lat: parseFloat(exactMatches[0].lat),
+                            lng: parseFloat(exactMatches[0].lon),
+                            houseMatched: true
+                        };
+                    }
+                } catch (e) {}
             }
+
+            const baseCoords = await lookupPostcodeCoords(cleanPc);
+            return { ...baseCoords, houseMatched: false };
         }
 
-        function updateResultDisplay(houseNumber, postcode, miles, isEstimated, pricing) {
-            const card = document.getElementById('resultCard');
-            const bumpBadge = document.getElementById('bumpBadge');
+        async function lookupPostcodeCoords(cleanPc) {
+            const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanPc)}`);
+            const data = await res.json();
 
-            updateHouseBadge(houseNumber);
-            document.getElementById('displayPostcode').textContent = postcode;
-            document.getElementById('displayMiles').textContent = miles.toFixed(1);
-            document.getElementById('displayPrice').textContent = pricing.priceFormatted;
-            document.getElementById('displayTierLabel').textContent = pricing.tierDesc;
-
-            if (pricing.wasBumped) {
-                bumpBadge.classList.remove('hidden');
-            } else {
-                bumpBadge.classList.add('hidden');
+            if (res.ok && data.status === 200 && data.result) {
+                return {
+                    lat: data.result.latitude,
+                    lng: data.result.longitude
+                };
             }
 
-            const badge = document.getElementById('routeBadge');
-            badge.classList.remove('hidden');
-            if (isEstimated) {
-                badge.textContent = 'Est. Road';
-            } else {
-                badge.textContent = 'Driving';
+            const termRes = await fetch(`https://api.postcodes.io/terminated_postcodes/${encodeURIComponent(cleanPc)}`);
+            const termData = await termRes.json();
+            if (termRes.ok && termData.status === 200 && termData.result) {
+                return {
+                    lat: termData.result.latitude,
+                    lng: termData.result.longitude
+                };
             }
 
-            card.style.borderColor = 'var(--accent-main)';
-            setTimeout(() => { card.style.borderColor = 'var(--border-color)'; }, 1100);
+            throw new Error(`UK postcode "${cleanPc}" was not found.`);
+        }
+
+        async function getDrivingMiles(origin, dest) {
+            const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=false`;
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch(osrmUrl, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                        const meters = data.routes[0].distance;
+                        const miles = meters * 0.000621371192;
+                        return { miles, isRoadRoute: true };
+                    }
+                }
+            } catch (e) {}
+
+            const straightMiles = haversineMiles(origin.lat, origin.lng, dest.lat, dest.lng);
+            return { miles: straightMiles * 1.25, isRoadRoute: false };
+        }
+
+        function haversineMiles(lat1, lon1, lat2, lon2) {
+            const R = 3958.7613;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        /**
+         * Tier Rules:
+         * - With House Number:
+         *     0 – 1.9 mi (< 2.00) -> £1.50
+         *     2.0 – 2.9 mi (< 3.00) -> £2.00
+         *     3.0 – 3.9 mi (< 4.00) -> £3.00
+         *     4.0 – 4.9 mi (< 5.00) -> £5.00
+         *     5.0+ mi -> £5.00 + £1.00 per extra mile
+         * - Without House Number (Postcode Only):
+         *     Subtracts noHouseBuffer (0.1 mi) from every upper boundary so any .90–.99
+         *     reading (e.g. 1.90 or 1.96 mi) jumps up to the next tier automatically.
+         */
+        function calculateDeliveryPrice(miles, hasHouseNumber) {
+            const sortedTiers = [...state.tiers].sort((a, b) => a.maxMiles - b.maxMiles);
+            const buffer = (!hasHouseNumber && state.noHouseBuffer > 0) ? state.noHouseBuffer : 0;
+
+            const cleanMiles = Math.round(miles * 100) / 100;
+
+            let price = 0;
+            let tierDesc = '';
+            let matched = false;
+            let wasBumped = false;
+            let prevMax = 0;
+
+            for (let idx = 0; idx < sortedTiers.length; idx++) {
+                const tier = sortedTiers[idx];
+                const rawMax = Math.round(Number(tier.maxMiles) * 100) / 100;
+                const cutoff = buffer > 0
+                    ? Math.max(0.1, Math.round((rawMax - buffer) * 100) / 100)
+                    : rawMax;
+
+                if (cleanMiles < cutoff) {
+                    price = Number(tier.price);
+                    matched = true;
+
+                    if (buffer > 0 && idx > 0 && cleanMiles < prevMax) {
+                        wasBumped = true;
+                        tierDesc = `Tier: ${prevMax.toFixed(1)} – ${(rawMax - 0.1).toFixed(1)} mi (No House # Bump)`;
+                    } else {
+                        const rangeStart = prevMax === 0 ? '0' : prevMax.toFixed(1);
+                        const rangeEnd = (rawMax - 0.1).toFixed(1);
+                        tierDesc = `Tier: ${rangeStart} – ${rangeEnd} mi`;
+                    }
+                    break;
+                }
+
+                prevMax = rawMax;
+            }
+
+            if (!matched) {
+                const topTier = sortedTiers[sortedTiers.length - 1] || { maxMiles: 5.0, price: 5.00 };
+                const rawTopMax = Math.round(Number(topTier.maxMiles) * 100) / 100;
+                const topCutoff = buffer > 0
+                    ? Math.max(0.1, Math.round((rawTopMax - buffer) * 100) / 100)
+                    : rawTopMax;
+
+                if (buffer > 0 && cleanMiles < rawTopMax) {
+                    wasBumped = true;
+                }
+
+                const extraMiles = Math.floor(Math.max(0, cleanMiles - topCutoff)) + 1;
+                price = Number(topTier.price) + (extraMiles * Number(state.extraPerMile));
+                tierDesc = wasBumped
+                    ? `Over ${rawTopMax.toFixed(1)} mi (No House # Bump)`
+                    : `Over ${rawTopMax.toFixed(1)} mi (+${extraMiles} extra mi)`;
+            }
+
+            const priceFormatted = formatPound(price);
+            return { price, priceFormatted, tierDesc, wasBumped };
+        }
+
+        function formatPound(amount) {
+            return Number.isInteger(amount) ? `£${amount}` : `£${amount.toFixed(2)}`;
+        }
+
+        function formatSpokenPrice(amount) {
+            const pounds = Math.floor(amount);
+            const pence = Math.round((amount - pounds) * 100);
+            if (pence === 0) return `${pounds} ${pounds === 1 ? 'pound' : 'pounds'}`;
+            if (pounds === 0) return `${pence} pence`;
+            return `${pounds} ${pounds === 1 ? 'pound' : 'pounds'} ${pence}`;
         }
 
         // =====================================================================
-        // 8. EARPHONE SPEECH SYNTHESIS + AUTO-RESUME LISTENING
+        // 8. EARPHONE TEXT-TO-SPEECH OUTPUT
         // =====================================================================
         function toggleVoiceReadout() {
             state.speakEnabled = !state.speakEnabled;
             localStorage.setItem('mp_speak_enabled', state.speakEnabled);
             updateVoiceButtonUI();
+            if (state.speakEnabled) {
+                speakText('Voice readout on');
+            } else if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
         }
 
         function updateVoiceButtonUI() {
-            const btn = document.getElementById('voiceToggleBtn');
             const iconOn = document.getElementById('voiceIconOn');
             const iconOff = document.getElementById('voiceIconOff');
             const label = document.getElementById('voiceToggleLabel');
-
             if (state.speakEnabled) {
-                btn.classList.remove('theme-muted-text');
-                btn.classList.add('theme-accent-text');
                 iconOn.classList.remove('hidden');
                 iconOff.classList.add('hidden');
                 label.textContent = 'Speak';
             } else {
-                btn.classList.add('theme-muted-text');
-                btn.classList.remove('theme-accent-text');
                 iconOn.classList.add('hidden');
                 iconOff.classList.remove('hidden');
                 label.textContent = 'Muted';
             }
         }
 
-        function speakResultAndResume(houseNumber, postcode, miles, pricing) {
-            const price = pricing.price;
-            const pounds = Math.floor(price);
-            const pence = Math.round((price - pounds) * 100);
-            let priceSpeech = `${pounds} pound${pounds === 1 ? '' : 's'}`;
-            if (pence > 0) {
-                priceSpeech += ` ${pence}`;
-            }
-
-            const parts = postcode.split(' ');
-            const spelledPostcode = parts.map(part => part.split('').join(' ')).join(', ');
-            const prefix = houseNumber ? `Number ${houseNumber}, ${spelledPostcode}. ` : `${spelledPostcode}. `;
-            const bumpNote = pricing.wasBumped ? ' Bumped up a tier, no house number.' : '';
-            const speechSentence = `${prefix}${miles.toFixed(1)} miles. ${priceSpeech}.${bumpNote}`;
-
-            speakTextAndResume(speechSentence);
-        }
-
-        function speakTextAndResume(text) {
-            if (!state.speakEnabled || !('speechSynthesis' in window)) {
-                resumeAfterTurn();
-                return;
-            }
-
-            window.speechSynthesis.cancel();
-            state.isSpeaking = true;
-            setMicUIState('speaking');
-
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-GB';
-            utterance.rate = 1.05;
-
-            let finished = false;
-            const onDone = () => {
-                if (finished) return;
-                finished = true;
-                state.isSpeaking = false;
-                resumeAfterTurn();
-            };
-
-            utterance.onend = onDone;
-            utterance.onerror = onDone;
-
-            setTimeout(onDone, 6500);
-            window.speechSynthesis.speak(utterance);
-        }
-
-        function resumeAfterTurn() {
-            if (state.handsFreeMode && state.shouldKeepListening) {
-                setMicUIState('listening');
-                clearTimeout(restartTimer);
-                restartTimer = setTimeout(() => {
-                    if (state.handsFreeMode && state.shouldKeepListening && !state.isListening && !state.isSpeaking) {
-                        try {
-                            recognition.start();
-                        } catch (e) {}
-                    }
-                }, 250);
-            } else {
-                setMicUIState('idle');
-            }
+        function speakText(text) {
+            if (!state.speakEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-GB';
+                utterance.rate = 1.05;
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
         }
 
         // =====================================================================
-        // 9. RECENT HISTORY & PRICING / THEME SETTINGS MODAL
+        // 9. PRICING TIERS & THEME SETTINGS MODAL
         // =====================================================================
-        function addToHistory(entry) {
-            state.history.unshift(entry);
-            if (state.history.length > 10) state.history.pop();
-            localStorage.setItem('mp_history', JSON.stringify(state.history));
-            renderHistory();
-        }
-
-        function renderHistory() {
-            const container = document.getElementById('historyList');
-            if (state.history.length === 0) {
-                container.innerHTML = '<p class="text-xs theme-muted-text text-center py-1.5">No postcodes checked yet</p>';
-                return;
-            }
-
-            container.innerHTML = state.history.map(item => {
-                const fullQuery = `${item.houseNumber ? item.houseNumber + ' ' : ''}${item.postcode}`;
-                return `
-                <div onclick="processDestinationQuery('${fullQuery}', '${fullQuery}')"
-                    class="flex items-center justify-between theme-sub border rounded-xl px-3 py-2 cursor-pointer active:scale-[0.99] transition">
-                    <div class="flex items-center gap-2 min-w-0">
-                        ${item.houseNumber ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded theme-badge border shrink-0">No.${item.houseNumber}</span>` : ''}
-                        <span class="text-xs font-black tracking-wide truncate">${item.postcode}</span>
-                        <span class="text-[11px] font-semibold theme-muted-text shrink-0">${item.miles.toFixed(1)} mi</span>
-                        ${item.wasBumped ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">+1 Tier</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="text-[10px] theme-muted-text">${item.time}</span>
-                        <span class="text-sm font-black theme-accent-text">${item.price}</span>
-                    </div>
-                </div>
-            `}).join('');
-        }
-
-        function clearHistory() {
-            state.history = [];
-            localStorage.removeItem('mp_history');
-            renderHistory();
-        }
-
         let draftTiers = [];
-        let draftTheme = state.theme;
+        let draftTheme = 'highvis';
 
         function openSettings() {
             draftTiers = state.tiers.map(t => ({ ...t }));
             draftTheme = state.theme;
-            document.getElementById('extraMileInput').value = state.extraPerMile;
+            document.getElementById('extraMileInput').value = state.extraPerMile.toFixed(2);
             document.getElementById('noHouseBufferInput').value = state.noHouseBuffer;
-            updateThemeOptionButtons();
-            renderTierRows();
+            updateDraftThemeButtons();
+            renderDraftTiers();
             document.getElementById('settingsModal').classList.remove('hidden');
         }
 
         function closeSettings() {
-            applyTheme(state.theme);
             document.getElementById('settingsModal').classList.add('hidden');
         }
 
         function selectDraftTheme(t) {
             draftTheme = t;
-            applyTheme(t);
-            updateThemeOptionButtons();
+            updateDraftThemeButtons();
         }
 
-        function updateThemeOptionButtons() {
-            ['highvis', 'blue', 'light'].forEach(id => {
-                const el = document.getElementById(`themeOpt-${id}`);
-                if (!el) return;
-                if (id === draftTheme) {
-                    el.classList.add('ring-2', 'ring-offset-1', 'ring-amber-400');
+        function updateDraftThemeButtons() {
+            ['highvis', 'blue', 'light'].forEach(key => {
+                const btn = document.getElementById(`themeOpt-${key}`);
+                if (!btn) return;
+                if (key === draftTheme) {
+                    btn.classList.add('ring-2', 'ring-amber-400', 'scale-[1.02]');
                 } else {
-                    el.classList.remove('ring-2', 'ring-offset-1', 'ring-amber-400');
+                    btn.classList.remove('ring-2', 'ring-amber-400', 'scale-[1.02]');
                 }
             });
         }
 
-        function renderTierRows() {
+        function renderDraftTiers() {
             const container = document.getElementById('tiersContainer');
             container.innerHTML = draftTiers.map((tier, idx) => `
-                <div class="flex items-center justify-between gap-2 theme-sub p-2.5 rounded-2xl border">
+                <div class="flex items-center justify-between theme-sub p-2.5 rounded-2xl border gap-2">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-semibold theme-muted-text">Up to</span>
+                        <span class="text-xs theme-muted-text font-semibold">Under</span>
                         <input type="number" step="0.1" min="0.1" value="${tier.maxMiles}"
                             onchange="updateDraftTier(${idx}, 'maxMiles', this.value)"
                             class="w-16 theme-card border rounded-xl px-2 py-1.5 text-center font-bold focus:outline-none">
-                        <span class="text-xs font-semibold theme-muted-text">mi</span>
+                        <span class="text-xs theme-muted-text font-semibold">mi</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="theme-accent-text font-bold">£</span>
-                        <input type="number" step="0.10" min="0" value="${tier.price}"
+                        <input type="number" step="0.10" min="0" value="${Number(tier.price).toFixed(2)}"
                             onchange="updateDraftTier(${idx}, 'price', this.value)"
                             class="w-20 theme-card border rounded-xl px-2 py-1.5 text-right font-bold focus:outline-none">
                         ${draftTiers.length > 1 ? `
-                            <button type="button" onclick="removeTierRow(${idx})" class="ml-1 p-1.5 theme-muted-text hover:text-red-400 font-bold" title="Remove Tier">✕</button>
+                            <button type="button" onclick="removeDraftTier(${idx})" class="ml-1 text-slate-400 hover:text-rose-400 font-bold px-1.5">✕</button>
                         ` : ''}
                     </div>
                 </div>
             `).join('');
         }
 
-        function updateDraftTier(index, field, val) {
-            draftTiers[index][field] = parseFloat(val) || 0;
+        function updateDraftTier(idx, field, val) {
+            const num = parseFloat(val);
+            if (!Number.isNaN(num) && num >= 0) {
+                draftTiers[idx][field] = num;
+            }
         }
 
         function addTierRow() {
-            const last = draftTiers[draftTiers.length - 1] || { maxMiles: 5.0, price: 4.00 };
-            draftTiers.push({
-                maxMiles: Math.round((last.maxMiles + 1.0) * 10) / 10,
-                price: Math.round((last.price + 1.00) * 100) / 100
-            });
-            renderTierRows();
+            const lastMax = draftTiers.length > 0 ? draftTiers[draftTiers.length - 1].maxMiles : 2;
+            const lastPrice = draftTiers.length > 0 ? draftTiers[draftTiers.length - 1].price : 2;
+            draftTiers.push({ maxMiles: Number((lastMax + 1).toFixed(1)), price: Number((lastPrice + 1).toFixed(2)) });
+            renderDraftTiers();
         }
 
-        function removeTierRow(index) {
-            if (draftTiers.length <= 1) return;
-            draftTiers.splice(index, 1);
-            renderTierRows();
+        function removeDraftTier(idx) {
+            draftTiers.splice(idx, 1);
+            renderDraftTiers();
+        }
+
+        function resetDefaultTiers() {
+            draftTiers = DEFAULT_TIERS.map(t => ({ ...t }));
+            document.getElementById('extraMileInput').value = DEFAULT_EXTRA_PER_MILE.toFixed(2);
+            document.getElementById('noHouseBufferInput').value = DEFAULT_NO_HOUSE_BUFFER;
+            renderDraftTiers();
         }
 
         function saveSettings() {
@@ -1620,7 +1572,7 @@
             state.noHouseBuffer = Number.isFinite(bufVal) && bufVal >= 0 ? bufVal : DEFAULT_NO_HOUSE_BUFFER;
             state.theme = draftTheme;
 
-            localStorage.setItem('mp_tiers_v3', JSON.stringify(state.tiers));
+            localStorage.setItem('mp_tiers_v4', JSON.stringify(state.tiers));
             localStorage.setItem('mp_extra_per_mile', state.extraPerMile);
             localStorage.setItem('mp_no_house_buffer', state.noHouseBuffer);
             localStorage.setItem('mp_theme', state.theme);
@@ -1630,12 +1582,70 @@
             setTimeout(hideBanner, 2000);
         }
 
-        function resetDefaultTiers() {
-            draftTiers = DEFAULT_TIERS.map(t => ({ ...t }));
-            document.getElementById('extraMileInput').value = DEFAULT_EXTRA_PER_MILE;
-            document.getElementById('noHouseBufferInput').value = DEFAULT_NO_HOUSE_BUFFER;
-            selectDraftTheme('highvis');
-            renderTierRows();
+        // =====================================================================
+        // 10. RECEIPT HISTORY & STATUS BANNERS
+        // =====================================================================
+        function addHistoryItem(entry) {
+            state.history.unshift(entry);
+            if (state.history.length > 15) state.history.pop();
+            localStorage.setItem('mp_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            state.history = [];
+            localStorage.removeItem('mp_history');
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (state.history.length === 0) {
+                list.innerHTML = '<p class="text-xs theme-muted-text text-center py-1.5">No postcodes checked yet</p>';
+                return;
+            }
+            list.innerHTML = state.history.map(item => {
+                const houseTag = item.houseNumber
+                    ? `<span class="text-[11px] font-black theme-accent-text mr-1">No. ${item.houseNumber}</span>`
+                    : '';
+                const bumpTag = item.wasBumped
+                    ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 ml-1">+1 Tier</span>`
+                    : '';
+                const queryStr = item.houseNumber ? `${item.houseNumber} ${item.postcode}` : item.postcode;
+                return `
+                    <div onclick="processDestinationQuery('${queryStr}')"
+                        class="flex items-center justify-between theme-sub hover:opacity-90 active:opacity-75 px-3 py-2 rounded-xl border cursor-pointer transition">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            ${houseTag}
+                            <span class="font-extrabold text-sm tracking-wide truncate">${item.postcode}</span>
+                            ${bumpTag}
+                            <span class="text-[11px] theme-muted-text ml-1 shrink-0">${item.miles} mi</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-[10px] theme-muted-text">${item.time}</span>
+                            <span class="font-black text-base theme-accent-text">${item.price}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showBanner(msg, type = 'info') {
+            const banner = document.getElementById('statusBanner');
+            const text = document.getElementById('statusBannerText');
+            text.textContent = msg;
+            banner.className = 'rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between border';
+            if (type === 'error') {
+                banner.classList.add('bg-rose-500/15', 'border-rose-500/40', 'text-rose-300');
+            } else if (type === 'success') {
+                banner.classList.add('bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-300');
+            } else {
+                banner.classList.add('theme-badge');
+            }
+        }
+
+        function hideBanner() {
+            document.getElementById('statusBanner').classList.add('hidden');
         }
     </script>
 </body>
