@@ -117,17 +117,6 @@
             border-color: var(--badge-border);
             color: var(--accent-main);
         }
-        ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg-main);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 9999px;
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between max-w-md mx-auto px-3.5 py-3 select-none">
@@ -151,7 +140,7 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-                <button id="voiceToggleBtn" onclick="toggleVoiceReadout()" title="Toggle Earphone Voice Readout"
+                <button onclick="toggleVoiceReadout()" title="Toggle Earphone Voice Readout"
                     class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl theme-card border text-xs font-semibold active:scale-95 transition">
                     <svg id="voiceIconOn" class="w-4 h-4 theme-accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
@@ -926,7 +915,16 @@
                 return { houseNumber, postcode, decodedText, usedNato, autoPrefixedSt3: false };
             }
 
+            // Handle squashed postcodes without a space (e.g. "522 st20QD" -> "522" + "ST2 0QD")
             const squashed = cleaned.replace(/\s+/g, '');
+            const squashedSingleDigit = squashed.match(/([A-Z]{1,2}\d)(\d[A-Z]{2})\b/);
+            if (squashedSingleDigit) {
+                const postcode = `${squashedSingleDigit[1]} ${squashedSingleDigit[2]}`;
+                const prefix = squashed.slice(0, squashedSingleDigit.index).trim();
+                const houseNumber = extractLeadingHouseNumber(prefix);
+                return { houseNumber, postcode, decodedText, usedNato, autoPrefixedSt3: false };
+            }
+
             const squashedMatch = squashed.match(pcRegex);
             if (squashedMatch) {
                 const postcode = `${squashedMatch[1]} ${squashedMatch[2]}`;
@@ -937,8 +935,7 @@
 
             // ST3 Fast-Match: allow speaking/typing just the inward code (e.g., "20 8XD" or "8XD")
             if (state.st3Bias) {
-                const inwardRegex = /(?:^|\s)(\d[A-Z]{2})\b/;
-                const inwardMatch = cleaned.match(inwardRegex);
+                const inwardMatch = cleaned.match(/(?:^|\s)(\d[A-Z]{2})\b/);
                 if (inwardMatch) {
                     const postcode = `ST3 ${inwardMatch[1]}`;
                     const beforeInward = cleaned.slice(0, inwardMatch.index).trim();
@@ -1326,41 +1323,56 @@
         async function lookupDestinationCoords(houseNumber, postcode) {
             const cleanPc = postcode.replace(/\s+/g, '');
 
+            // 1. Always look up the verified Royal Mail postcode center first via postcodes.io
+            let pcCenter = null;
+            const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanPc)}`);
+            const data = await res.json();
+            if (res.ok && data.status === 200 && data.result) {
+                pcCenter = { lat: data.result.latitude, lng: data.result.longitude };
+            } else {
+                // Check terminated postcodes
+                const termRes = await fetch(`https://api.postcodes.io/terminated_postcodes/${encodeURIComponent(cleanPc)}`);
+                const termData = await termRes.json();
+                if (termRes.ok && termData.status === 200 && termData.result) {
+                    pcCenter = { lat: termData.result.latitude, lng: termData.result.longitude };
+                } else if (state.st3Bias && cleanPc.startsWith('ST3')) {
+                    // Fuzzy ST3 check if noisy speech swapped a character
+                    const fuzzyMatch = await resolveFuzzySt3Postcode(cleanPc);
+                    if (fuzzyMatch) {
+                        postcode = fuzzyMatch.postcode;
+                        document.getElementById('displayPostcode').textContent = fuzzyMatch.postcode;
+                        pcCenter = { lat: fuzzyMatch.lat, lng: fuzzyMatch.lng };
+                    }
+                }
+            }
+
+            if (!pcCenter) {
+                throw new Error(`UK postcode "${postcode}" was not found.`);
+            }
+
+            // 2. If a house number was given, refine to the exact door ONLY if Nominatim's
+            //    result is actually within 0.5 miles of the verified postcode center (prevents 146-mile wrong-city hits)
             if (houseNumber) {
                 try {
                     const exactMatches = await searchNominatimUK(`${houseNumber} ${postcode}`);
-                    if (exactMatches.length > 0 && exactMatches[0].lat && exactMatches[0].lon) {
-                        return {
-                            lat: parseFloat(exactMatches[0].lat),
-                            lng: parseFloat(exactMatches[0].lon),
-                            houseMatched: true
-                        };
+                    for (const match of exactMatches) {
+                        if (match.lat && match.lon) {
+                            const mLat = parseFloat(match.lat);
+                            const mLng = parseFloat(match.lon);
+                            const driftMiles = haversineMiles(pcCenter.lat, pcCenter.lng, mLat, mLng);
+                            if (driftMiles <= 0.5) {
+                                return {
+                                    lat: mLat,
+                                    lng: mLng,
+                                    houseMatched: true
+                                };
+                            }
+                        }
                     }
                 } catch (e) {}
             }
 
-            const res = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(cleanPc)}`);
-            const data = await res.json();
-            if (res.ok && data.status === 200 && data.result) {
-                return { lat: data.result.latitude, lng: data.result.longitude, houseMatched: false };
-            }
-
-            // If ST3 Fast-Match is active and a single character was misheard, check fuzzy ST3 candidates
-            if (state.st3Bias && cleanPc.startsWith('ST3')) {
-                const fuzzyMatch = await resolveFuzzySt3Postcode(cleanPc);
-                if (fuzzyMatch) {
-                    document.getElementById('displayPostcode').textContent = fuzzyMatch.postcode;
-                    return { lat: fuzzyMatch.lat, lng: fuzzyMatch.lng, houseMatched: false };
-                }
-            }
-
-            const termRes = await fetch(`https://api.postcodes.io/terminated_postcodes/${encodeURIComponent(cleanPc)}`);
-            const termData = await termRes.json();
-            if (termRes.ok && termData.status === 200 && termData.result) {
-                return { lat: termData.result.latitude, lng: termData.result.longitude, houseMatched: false };
-            }
-
-            throw new Error(`UK postcode "${cleanPc}" was not found.`);
+            return { lat: pcCenter.lat, lng: pcCenter.lng, houseMatched: false };
         }
 
         // Checks real Royal Mail ST3 postcodes when kitchen noise swaps sound-alike letters/digits
