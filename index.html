@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en-GB" class="dark">
 <head>
@@ -483,6 +484,7 @@
 
         let recognition = null;
         let restartTimer = null;
+        let micPermissionPrimed = false;
 
         // =====================================================================
         // 2. INITIALIZATION & THEME APPLICATION
@@ -983,6 +985,16 @@
                 setMicUIState('listening');
             };
 
+            recognition.onaudiostart = () => {
+                if (!state.handsFreeMode) {
+                    setVoiceStatusText('Mic live — speak postcode now...');
+                }
+            };
+
+            recognition.onspeechstart = () => {
+                setVoiceStatusText('Hearing voice...');
+            };
+
             recognition.onresult = (event) => {
                 clearTimeout(restartTimer);
                 const result = event.results[event.results.length - 1];
@@ -1074,7 +1086,36 @@
             };
         }
 
-        function startListening() {
+        async function primeMicrophoneAccess() {
+            if (micPermissionPrimed) return true;
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                return true; // Fall back directly to SpeechRecognition if mediaDevices is unavailable
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+                // Release the raw stream immediately so SpeechRecognition can claim the active audio route
+                stream.getTracks().forEach(track => track.stop());
+                micPermissionPrimed = true;
+                return true;
+            } catch (err) {
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    showBanner('Microphone permission blocked. Tap the lock icon in Chrome address bar → Allow Microphone.', 'error');
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    showBanner('No microphone detected on this device or headset.', 'error');
+                } else {
+                    showBanner(`Mic unavailable (${err.message || err.name}). Close other apps using the mic and retry.`, 'error');
+                }
+                return false;
+            }
+        }
+
+        async function startListening() {
             if (!recognition) {
                 showBanner('Speech recognition not supported here. Use the postcode box above.', 'error');
                 return;
@@ -1085,10 +1126,28 @@
             hideBanner();
             document.getElementById('decodedBadge').classList.add('hidden');
             updateVoiceStatusVisibility();
+
+            const hasMic = await primeMicrophoneAccess();
+            if (!hasMic) {
+                state.isListening = false;
+                setMicUIState('idle');
+                return;
+            }
+
             try {
                 recognition.start();
             } catch (e) {
-                try { recognition.stop(); } catch (err) {}
+                // If already running/stuck, force stop and restart cleanly after a short tick
+                try { recognition.abort(); } catch (err) {}
+                setTimeout(() => {
+                    try {
+                        recognition.start();
+                    } catch (err2) {
+                        state.isListening = false;
+                        setMicUIState('idle');
+                        showBanner('Mic busy — tap the button once more to start.', 'info');
+                    }
+                }, 200);
             }
         }
 
@@ -1774,3 +1833,4 @@
     </script>
 </body>
 </html>
+```
